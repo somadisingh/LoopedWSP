@@ -1,0 +1,522 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+
+\graphicspath{{figures/}{../figures/}}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=14pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.12}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% A short "decision" box: what we chose, why, and what we did not choose.
+\definecolor{decbg}{RGB}{243,246,250}
+\definecolor{decbar}{RGB}{37,125,224}
+\newcommand{\decision}[3]{%
+  \par\smallskip\noindent\colorbox{decbg}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
+  \textcolor{decbar}{\textbf{Decision.}} #1\par
+  \textbf{Why.} #2\par
+  \textbf{Not chosen.} #3}}\par\smallskip}
+
+\title{\vspace{-1.6em}\textbf{Do Trained Looped Transformers Keep Hand-Written Algorithms?}}
+\author{Somaditya Singh\\[2pt]
+\small Deep Learning, Fall 2026, Project 3 \quad$\cdot$\quad Solo project: all work by the author\\
+\small Code: \url{https://github.com/somadisingh/LoopedWSP}}
+\date{\vspace{-1.8em}}
+
+\begin{document}
+\maketitle
+
+\noindent\colorbox{decbg}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small
+\textbf{About the style.} This report uses short sentences and simple words, following the ideas of ASD-STE100
+(Simplified Technical English). Each sentence gives one fact. We explain each technical word the first time we use it.
+Blue boxes give the main decisions: what we chose, why, and which other path we did not take.}}
+
+%-------------------------------------------------------------------------------
+\section{Introduction}
+
+A \emph{looped transformer} applies the same transformer block again and again. One pass of the block is one
+\emph{loop}. More loops give more steps of computation. So, in principle, one small model can solve inputs of any
+size if it loops more on bigger inputs. In practice, trained looped transformers learn the input sizes that they see
+in training, and they fail on bigger inputs. For example, our models learn the parity of 20-bit strings perfectly,
+but they guess (50\%) on 64-bit strings.
+
+The LoopedWSP project~\cite{loopedwsp} shows that the architecture is not the problem. Its authors did not train
+their networks. They (with an LLM) \emph{wrote every weight by hand}, like a program. Their written looped
+transformers give exact answers at sizes far larger than the sizes that they checked. The authors leave an open
+question: if training starts from a written network, does training keep this ability, or does it ``wash it out''?
+
+\textbf{Our question.} Why do the written networks generalize to longer inputs when trained ones do not? What does
+gradient descent do to a written solution?
+
+\textbf{Our hypothesis.} The written networks use very large weights. Their attention is \emph{sharp}: each token
+looks at exactly one other token. Training on short inputs gives no reason to stay this sharp. A small blur costs
+nothing on short inputs, but it can grow over many loops and break long inputs.
+
+\textbf{Summary of findings.}
+\begin{enumerate}
+\item We reproduce the paper: the written networks are exact at every size that we test (E0).
+\item Sharpness is necessary but not sufficient. Blurred attention breaks long inputs first (E1). The real limit is
+      that the written loops need \emph{near-exact internal values} (E6).
+\item Models trained from scratch with two published recipes do not generalize to longer inputs (E2). Test-time
+      sharpening does not fix this (E3).
+\item Training from the written weights depends on the task (E4). On \emph{chains} it repairs a damaged network.
+      On \emph{parity} and \emph{graph} it lowers the loss but loses longer inputs. The harm comes from weights that
+      are exactly zero in the written network. If we freeze those zeros, graph keeps every size at 100\%.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{overview.png}
+\caption{(a) A looped transformer: the same block runs $R$ times. (b) How our experiments connect.}
+\label{fig:overview}
+\end{figure}
+
+\decision{Extend LoopedWSP and answer its open question.}
+{The authors name the question themselves, so the answer is useful. The networks are tiny (190 to 7{,}000 weights),
+so many controlled runs fit in 10 days. Every task has an exact answer, so accuracy has no label noise.}
+{A suggested course topic such as grokking or double descent. These are well studied. Writing new networks by hand
+was also out of scope: it is program design, not deep learning.}
+
+%-------------------------------------------------------------------------------
+\section{Related work}
+
+\textbf{Looped transformers.} Yang et al.~\cite{yang} train looped transformers with \emph{input injection} (the
+input is added again at every loop) and a loss over the last loops. Fan et al.~\cite{fan} let the number of loops
+grow with the input size and report length generalization on parity and other tasks. Bansal et al.~\cite{bansal}
+study recurrent networks that ``overthink'' (get worse with extra loops).
+
+\textbf{Written networks.} Weight-Space Programming~\cite{wsp} writes transformer weights by hand, and
+LoopedWSP~\cite{loopedwsp} extends this to looped transformers for long tasks. Tracr~\cite{tracr} compiles programs
+into transformer weights. We ask what gradient training does to such weights.
+
+\textbf{Sharp attention.} Veli\v{c}kovi\'c et al.~\cite{softmax} prove that softmax attention spreads out as the input
+grows, unless the attention scores also grow. Scalable-Softmax~\cite{ssmax} multiplies the scores by $\log n$ to fix
+this. We test this kind of fix at test time (E3).
+
+%-------------------------------------------------------------------------------
+\section{Methods}
+
+\subsection{Tasks, data and evaluation}
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\linewidth}{lLLlll}
+\toprule
+Task & Input & Answer & Written network & Train sizes & Longer test sizes \\
+\midrule
+Parity & a bit string & odd or even number of 1s & width 6, $n{-}1$ loops & 2--20 bits & 21--512 bits \\
+Chains & a list of pointers & the value after $n$ hops & width 10, $n$ loops & 1--8 hops & 12--60 hops \\
+Graph & a graph and two nodes & shortest distance, or ``unreachable'' & width 21, 3 layers, $n$ loops & 3--12 nodes & 16--48 nodes \\
+\bottomrule
+\end{tabularx}
+\caption{The three tasks. Inputs come from seeded generators that follow the LoopedWSP code.}
+\label{tab:tasks}
+\end{table}
+
+\textbf{Splits.} Training inputs are generated fresh at each step, inside the train sizes. Validation is a fixed set of
+1{,}000 inputs inside the train sizes; we use it only to choose learning rates and checkpoints. Test sets are fixed by
+seed (200 inputs per size), and we use them only for the final numbers.
+
+\textbf{Trivial baseline.} For each size we report the accuracy of a fixed answer: 0.5 for parity, otherwise the
+most common answer at that size. On longer inputs it is 0.50 (parity), 0.02 (chains) and 0.61 (graph). Graph needs
+care: most large graphs give ``unreachable'', so a model that always says ``unreachable'' scores 0.61.
+
+\decision{Use parity, chains and graph search.}
+{They are small enough for thousands of float64 training runs, and they differ in useful ways: causal vs.\
+bidirectional attention, one layer vs.\ three, a yes/no answer vs.\ 64 classes.}
+{The maze network (19{,}936 weights on $30\times30$ grids) and Sudoku. One float64 gradient step on a maze is far
+slower, so we could not run seeds and controls for it.}
+
+\decision{Fix the trivial baseline on an independent sample.}
+{An audit found that our first baseline was fitted to each test set, which made it too high (parity 0.55 instead of
+0.50).}
+{Balanced accuracy only. We report it for graph, but a fixed-answer rate is easier to read next to every curve.}
+
+\subsection{Our implementation}
+
+We wrote a PyTorch version of the LoopedWSP runner. It runs batches of mixed sizes, it is differentiable, and it uses
+float64 numbers. Tests check that it gives the same outputs as the original numpy runner (largest relative error:
+0 to $10^{-37}$ over 504 inputs per task).
+
+\decision{A new PyTorch runner in float64.}
+{The original runner is numpy, one input at a time, with no gradients. The written logits reach $10^{13}$ and the
+attention gains reach $10^{5}$, so float32 loses the exact values that the loops need (see E6).}
+{Training in float32 or bfloat16. It would be faster, but it changes the written network before training starts.}
+
+\subsection{Experiments}
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\linewidth}{lLLl}
+\toprule
+ID & Question & What we change & Seeds \\
+\midrule
+E0 & Does the paper's result hold? & input size & -- \\
+E1 & Does blur break long inputs first? & divide one weight group by $\tau=1\ldots100$ (no training) & 3 \\
+E2 & Do trained models generalize? & 4 model types, equal tuning & 3 (5 for Fan parity) \\
+E3 & Does test-time sharpening help? & temperature, $\log n$ scaling, hard attention & 3 \\
+E4 & What does training do to a written network? & step size, optimizer, start, trainable weights & 3 \\
+E5 & Why do trained models fail? & error types, extra loops & -- \\
+E6 & Does copying the written states help? & extra loss on the written hidden states & 3 \\
+\bottomrule
+\end{tabularx}
+\caption{The experiments.}
+\label{tab:exps}
+\end{table}
+
+\textbf{E1.} We divide one weight group (attention queries, MLP, embeddings, readout, or all) by $\tau$ and measure
+accuracy at each size.
+
+\decision{Soften one weight group at a time.}
+{The large weights do different jobs. In attention they make sharp choices; in MLPs and embeddings they hold exact
+thresholds. Dividing all weights at once breaks every size at $\tau=2$, which says nothing about length.}
+{Adding noise to all weights. Noise mixes both jobs in the same way.}
+
+\textbf{E2 models.} All models have width 128 and no position encoding. \emph{Yang}: a 2-layer block, a fixed number of
+loops, input injection, and a loss over the last 3/4 of the loops. \emph{Fan}: the same block, with as many loops as
+the written network uses (for example $n$ loops for $n$ hops). \emph{Non-looped}: a normal transformer with 2 layers
+(the same number of weights) or 8 layers. Every task and model gets the same sweep (learning rate $\{10^{-4},
+3\cdot10^{-4}, 10^{-3}\}\times$ batch $\{64, 256\}$) on seed 0. We choose on validation only, then train 3 seeds for
+20k steps (graph also for 60k). We also run the exact published Fan et al.\ parity recipe (100k steps, 5 seeds).
+
+\decision{Yang and Fan recipes, a parameter-matched non-looped model, and the same sweep for all.}
+{These are the two standard recipes for looped transformers. The non-looped model shows whether looping itself
+helps. An audit found that our first tuning was unequal across models, so we reran with one shared sweep. No
+position encoding follows both recipes and the written networks, which use no learned positions.}
+{Other length-generalization methods (position coupling, special position encodings). They change the input
+format, so the comparison with the written networks would no longer be fair.}
+
+\textbf{E4.} We start from the written weights and train on the train sizes for 3{,}000 steps. Starts: the written
+network; its readout scaled by 3 or 10 (same answers, lower loss); small random noise added (relative size
+$\alpha=10^{-6}\ldots10^{-2}$); or blurred ($\tau=2,5$). Optimizers: SGD with momentum, with the step set as a
+multiple $k$ of the stability limit $2(1+0.9)/\lambda_{\max}$ ($\lambda_{\max}$ is the largest curvature of the loss),
+and Adam with small learning rates. We judge each run by its loss on 4{,}096 fresh inputs. \textbf{Controls}: for each
+trained change $D$ we apply a random change of the same size to each tensor (Gaussian, or the entries of $D$ shuffled).
+
+\decision{Set the SGD step relative to $2/\lambda_{\max}$, and also try Adam.}
+{The curvature at the written weights is extreme ($\lambda_{\max}$ from $10^{5}$ to $10^{15}$). A normal fixed learning
+rate either does nothing or destroys the network in 2--3 steps. A step relative to the stability limit makes the
+three tasks comparable. Adam checks that the result does not depend on one optimizer.}
+{Weight decay arms (in our first plan). Scaling all weights by $1-10^{-5}$ already breaks chains without any training,
+so weight decay measures fragility, not training.}
+
+\decision{Random changes of the same size as controls.}
+{A trained network can lose accuracy because \emph{any} change hurts, or because the \emph{gradient direction} hurts.
+Only a same-size random change separates the two.}
+{Comparing before and after training only. That cannot tell the two causes apart.}
+
+\decision{Judge training on fresh inputs, not on the fixed training batch.}
+{In one graph setting the fixed-batch loss fell by 20\% while the fresh loss rose from $5.6\cdot10^{-5}$ to 124--248.}
+{Fixed-batch loss only. It is cheaper, but it misled us once.}
+
+\textbf{E5 and E6.} E5 looks at the errors of the E2 models and at extra loops at test time. E6 trains fresh models with
+an extra loss: match the written network's hidden state after every loop. We also add small noise to the written
+network's own state after every loop.
+
+\decision{State supervision (E6) as our second extension.}
+{If the written \emph{steps} can be learned, a model that copies them should generalize like the written network.
+This directly tests whether the problem is learning the step or keeping it exact.}
+{Training on longer inputs. That would improve the numbers, but it changes the question from ``generalize'' to
+``interpolate''.}
+
+\textbf{Compute.} All training ran on single A100 GPUs on the NYU HPC cluster (about 1{,}200 runs). Inference
+experiments ran on a laptop CPU. We used 3 seeds for most settings and 5 for the key Fan parity claim. Independent
+audits rechecked every experiment, and we reran everything that they found wrong. This report gives only the
+corrected results.
+
+%-------------------------------------------------------------------------------
+\section{Results}
+
+\subsection{E0: reproduction}
+
+The written networks score 100\% at every size that we test (200 inputs per size): parity up to 512 bits, chains up
+to 63 hops, graph up to 64 nodes. Our trained models also fail on longer inputs, as the paper's trained baselines do
+(Table~\ref{tab:repro}). \textbf{The paper's result holds.}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Accuracy on longer inputs & Parity & Chains & Graph \\
+\midrule
+Written network (our runner) & 1.00 & 1.00 & 1.00 \\
+Trained baseline (LoopedWSP paper) & 0.54 & 0.04 & 0.00 \\
+Best trained model (ours) & 0.55 & 0.30 & 0.64 \\
+Trivial baseline (ours) & 0.50 & 0.02 & 0.61 \\
+\bottomrule
+\end{tabular}
+\caption{Reproduction. Our graph numbers sit near the trivial baseline because the models answer ``unreachable''.}
+\label{tab:repro}
+\end{table}
+
+\subsection{E1: blur the written network}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e1_accuracy_vs_size.png}
+\caption{E1: accuracy against input size after dividing one weight group by $\tau$ (no training). Gray band: sizes
+the network was checked on. Dashed: trivial baseline.}
+\label{fig:e1}
+\end{figure}
+
+Figure~\ref{fig:e1} shows the results.
+\begin{itemize}
+\item \textbf{Attention, chains and graph:} long inputs break first, and short inputs stay at 100\%. At $\tau=5$,
+      chains keeps 1.00 inside the train sizes and falls to 0.49 on longer inputs. This is what we predicted.
+\item \textbf{Parity attention} is not sensitive to length in this way.
+\item \textbf{MLP and embeddings:} $\tau=2$ breaks every size at once. These weights hold thresholds, not sharpness.
+\item \textbf{Readout} (control): $\tau=100$ changes nothing.
+\end{itemize}
+But sharpness alone does not explain the breaks. Chains breaks while its attention still puts 99.99\% of its weight
+on one token, and parity stays perfect with 10\% of its attention spread out. What matters is how the loops amplify
+the blur.
+
+\subsection{E2 and E3: train from scratch}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+Longer inputs & Yang & Fan & Non-looped 2 & Non-looped 8 & Trivial \\
+\midrule
+Parity (21--512 bits) & $0.52\pm0.04$ & $0.48\pm0.04$ & $0.51\pm0.04$ & $0.55\pm0.01$ & 0.50 \\
+Chains (12--60 hops) & $0.28\pm0.02$ & $0.21\pm0.02$ & $0.24\pm0.01$ & $0.30\pm0.01$ & 0.02 \\
+Graph (16--48 nodes) & $0.63\pm0.01$ & $0.58\pm0.12$ & $0.57\pm0.16$ & $0.64\pm0.07$ & 0.61 \\
+\bottomrule
+\end{tabular}
+\caption{E2: mean $\pm$ standard deviation over 3 seeds, best validation checkpoint.}
+\label{tab:e2}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{e2_accuracy_vs_size_best.png}
+\caption{E2: accuracy against input size. Lines: mean over seeds; bands: min to max. Black: the written network.}
+\label{fig:e2}
+\end{figure}
+
+No trained model generalizes far beyond the train sizes (Table~\ref{tab:e2}, Figure~\ref{fig:e2}).
+\begin{itemize}
+\item \textbf{Parity:} every model is at chance from 64 bits up. All 23 recipes that fit validation ($\geq0.995$)
+      give 0.48--0.56 at 64--512 bits. The exact Fan et al.\ recipe is perfect in the train sizes on 5 of 5 seeds,
+      but at chance from 64 bits up. \textbf{We do not reproduce their positive parity result in our input format.}
+      One difference remains: they read the answer at an extra end token, and we read it at the last bit.
+\item \textbf{Chains:} partial success just past the train sizes (12--16 hops), then 0.
+\item \textbf{Graph:} the models say ``unreachable'' too often. On reachable pairs they score 0 at every distance
+      $\geq4$ after 20k steps. With 3$\times$ more training, the Fan model answers distances 4--6 on large graphs
+      (0.55 / 0.29 / 0.16); the others stay at $\leq3$ (Appendix, Figure~\ref{fig:graphdist}).
+\item Looping gives no clear gain over a non-looped model of the same size, except Fan on graph with long training.
+\end{itemize}
+
+\textbf{E3.} A lower softmax temperature and hard attention break the train sizes (chains $1.00\rightarrow0.03$--$0.10$).
+$\log n$ scaling keeps the train sizes but does not help longer inputs (chains $0.21$--$0.30\rightarrow0.06$--$0.07$;
+parity unchanged; graph reachable pairs $+0.03$ to $+0.07$). Stopping at the most confident loop (Fan et al.) does not
+help either. \textbf{Sharper attention at test time does not give length generalization.}
+
+\subsection{E4: train from the written network}
+
+This is the paper's open question. The answer depends on the task (Figure~\ref{fig:e4c}).
+\begin{itemize}
+\item \textbf{Chains: training repairs.} After blurring ($\tau=5$), training lifts 24-hop accuracy from 0.76 to 1.00
+      (3 of 3 seeds). After a small random change ($\alpha=10^{-5}$), training repairs 2 of 3 seeds (one seed: 48
+      hops $0\rightarrow0.92$). Random changes of the same size do not repair (0.17 / 0.14 vs.\ 0.49 trained).
+      \textbf{The gradient direction does the repair.}
+\item \textbf{Parity: training lowers the loss and loses long inputs.} The fresh loss falls from $4.5\cdot10^{-5}$ to
+      $1.7\cdot10^{-5}$ and the train sizes stay at 1.00, but 64--512 bits fall to chance (0.48), on 3 of 3 seeds. A
+      random change of the same size does the same harm (0.49). So the written parity network is fragile in almost
+      every direction. A better direction exists: scaling only the readout by 1.5 lowers the loss $150\times$ and
+      keeps every size at 1.00. Gradient descent does not find it.
+\item \textbf{Graph: training lowers the loss and loses long inputs.} With Adam ($10^{-11}$) the fresh loss falls by
+      16\% and longer inputs fall from 1.00 to 0.77. A random change of the same size leaves them at 0.97.
+      \textbf{On graph the gradient direction itself does the harm.}
+\item Fixed-batch and fresh-input verdicts disagree in only 5 of 410 runs.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{e4_controls.png}
+\caption{E4 controls: longer-input accuracy at the start, after training, and after random changes of the same size
+(Gaussian, shuffled). Dots: seeds.}
+\label{fig:e4c}
+\end{figure}
+
+\textbf{Where is the harm?} We split each trained change into its part on weights that are \emph{exactly zero} in the
+written network and its part on non-zero weights. 99.95\% (parity) and 87\% (graph) of the change is on the zeros.
+The zeros-only part gives the full loss drop and the full harm; the non-zero part does nothing
+(Figure~\ref{fig:dose}). \textbf{Training switches on connections that the written network keeps off on purpose.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.66\linewidth]{e4_dose.png}
+\caption{E4 dose response: a fraction $f$ of the trained change (blue) or a same-size random change (orange). Top:
+longer-input accuracy. Bottom: fresh loss $\div$ start loss. Markers at the right: zeros-only and non-zeros-only parts.}
+\label{fig:dose}
+\end{figure}
+
+\decision{Freeze the written zeros, or train only the readout, to stop the harm.}
+{The zero/non-zero split points straight at the zeros. Freezing them is the most direct test of that cause.
+Readout-only training tests a second, simpler fix.}
+{A penalty that pulls weights back to the written values (L2-SP). It still lets the zeros move a little, and E6 shows
+that the written loops do not tolerate even small errors.}
+
+\textbf{Can we train without the harm?} We tried 46 settings (3 seeds each): smaller steps, Adam vs.\ SGD,
+readout-only training, frozen zeros, and training on longer inputs too (Figure~\ref{fig:tradeoff}).
+\begin{itemize}
+\item \textbf{Graph: yes, with a limit.} With frozen zeros, every size stays at 1.00 on 3 of 3 seeds, and the loss
+      falls by up to 18\%. With readout-only training, the loss falls by 21\% and every size stays at 1.00. Larger
+      steps make training blow up suddenly, after 1{,}000--1{,}500 smooth steps. Warm-up, gradient clipping and a
+      loss-spike guard did not prevent this. Our goal was a 50\% loss drop with every size $\geq0.99$; we did not
+      reach it.
+\item \textbf{Parity: no.} Every setting that lowers the loss by more than 9\% loses long inputs. The best (readout
+      only, Adam $10^{-4}$) lowers the loss by 9\% and keeps 1.00 up to 256 bits and 0.89 at 512 bits.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{e4_tradeoff.png}
+\caption{E4 tuning: each run is one point. x: fresh-loss reduction. y: worst accuracy over all sizes. Shaded: our
+goal. Runs at the far left blew up.}
+\label{fig:tradeoff}
+\end{figure}
+
+\subsection{E5 and E6: why trained models fail}
+
+\textbf{E5.} Wrong answers on chains are near the right answer. They are not ``stopped following the chain too
+early'': a wrong answer equals an earlier hop 26--29\% of the time, and chance gives 25--27\%. Extra loops at test time
+($1.5\times$ to $4\times$) never help chains, and they lift parity only from below chance to chance. When a written
+network loses long inputs after training, the error comes from the values that the loop computes, not from the
+readout.
+
+\textbf{E6.} Copying the written states helps a little at the next sizes (graph at 16 nodes: $0.73\rightarrow0.96$--$0.99$
+on every seed; chains at 12 hops: $0.80\rightarrow0.90$), but not further out (Appendix, Figure~\ref{fig:e6}). To see
+why, we add small noise to the written network's state after every loop (Figure~\ref{fig:noise}). The state error
+stays small, but accuracy collapses. Parity survives noise of $10^{-6}$ up to 256 bits, but noise of $10^{-4}$ only up
+to 14 bits. \textbf{The written loops need near-exact values.} A small error misleads attention with gains of
+$10^{3}$--$10^{5}$, and the tolerance shrinks as inputs grow. Trained models do not reach this precision.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{e6_written_noise.png}
+\caption{E6: the written network with noise added after every loop. Top: accuracy. Bottom: final-state error.}
+\label{fig:noise}
+\end{figure}
+
+%-------------------------------------------------------------------------------
+\section{Discussion}
+
+\textbf{Did the results agree with our hypothesis?} In part. Blurred attention does break long inputs first (E1).
+But the full answer is \emph{precision}, not only sharpness. The written networks work because their errors stay far
+below the small tolerance of their loops. Sharpness is one part of this.
+
+\textbf{Did we reproduce the paper?} Yes. The written networks are exact, and trained models fail on longer inputs.
+We did not reproduce the positive parity result of Fan et al.\ in our input format.
+
+\textbf{The open question.} Training from a written network does not simply ``keep'' or ``wash out'' the solution. It
+repairs damaged chains networks, where random changes do not. It washes out parity and graph, because training moves
+the weights that the written network keeps at exactly zero. On graph, freezing those zeros (or training only the
+readout) keeps every size at 100\%, but the loss gain is small (18--21\%) because training becomes unstable at larger
+steps.
+
+\textbf{Limitations.}
+\begin{itemize}
+\item Three small tasks and one written network per task.
+\item Most results use 3 seeds. Several E6 learning rates sit at the edge of their sweep.
+\item Our parity input format differs from Fan et al.\ in where we read the answer.
+\item Graph tests use more nodes, but routes of 8--16 steps are rare in them.
+\item $\lambda_{\max}$ estimates at the written weights are very large (up to $10^{15}$) and not stable on every seed.
+\end{itemize}
+
+\textbf{Lessons learned.}
+\begin{itemize}
+\item Always compare with a trivial baseline. Our graph models first looked good; they mostly said ``unreachable''.
+\item Judge training on fresh inputs, not on the fixed training batch.
+\item Same-size random controls tell you if the gradient direction matters.
+\item Independent audits found real errors (for example, ``kept'' runs that never trained). We fixed the code and
+      reran every affected experiment.
+\end{itemize}
+
+\section*{Acknowledgments}
+The written networks, their weights and the original runner come from LoopedWSP (MIT license); a copy of the runner
+is in \texttt{third\_party/}. \textbf{Use of a coding LLM:} we used Claude Code to help write and test the code, run
+the HPC jobs, audit the experiments, make the figures and draft this report. The author checked the code and the
+results, and is responsible for them.
+
+\begin{thebibliography}{9}\small
+\setlength{\itemsep}{1pt}
+\bibitem{bansal} A.~Bansal et al. End-to-end algorithm synthesis with recurrent networks: logical extrapolation
+  without overthinking. \emph{NeurIPS}, 2022.
+\bibitem{loopedwsp} A.~Elsayed, A.~Heakl, A.~Shaker, F.~Khan, S.~Khan, and Claude Opus 5.5. Looped Weight-Space
+  Programming: LLM-written transformers for long algorithmic reasoning. Blog post,
+  \url{https://mbzuai-oryx.github.io/LoopedWSP/}, 2026.
+\bibitem{fan} Y.~Fan, Y.~Du, K.~Ramchandran, and K.~Lee. Looped transformers for length generalization.
+  \emph{ICLR}, 2025.
+\bibitem{tracr} D.~Lindner et al. Tracr: compiled transformers as a laboratory for interpretability.
+  \emph{NeurIPS}, 2023.
+\bibitem{ssmax} K.~M.~Nakanishi. Scalable-Softmax is superior for attention. arXiv:2501.19399, 2025.
+\bibitem{wsp} R.~Takehi, J.~Teoh, M.~Zhang, and O.~Khattab. Weight-Space Programming. Blog post, MIT CSAIL, 2026.
+\bibitem{softmax} P.~Veli\v{c}kovi\'c et al. Softmax is not enough (for sharp out-of-distribution).
+  arXiv:2410.01104, 2024.
+\bibitem{yang} L.~Yang, K.~Lee, R.~Nowak, and D.~Papailiopoulos. Looped transformers are better at learning learning
+  algorithms. \emph{ICLR}, 2024.
+\end{thebibliography}
+
+%-------------------------------------------------------------------------------
+\clearpage
+\appendix
+\section{More figures}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\linewidth]{e2_graph_by_distance.png}
+\caption{E2 graph, 60k steps: accuracy on large graphs by true distance. Only the Fan model passes distance 3.}
+\label{fig:graphdist}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\linewidth]{e3_test_time_sharpening.png}
+\caption{E3: test-time sharpening of the E2 models.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.66\linewidth]{e2_fan_parity.png}
+\caption{E2: the exact Fan et al.\ parity recipe, 5 seeds.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\linewidth]{e6_accuracy_vs_size.png}
+\caption{E6: fresh models trained with the written states as extra targets.}
+\label{fig:e6}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{e5_error_types.png}
+\caption{E5: error types on chains, with a chance baseline.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\linewidth]{e5_overthinking.png}
+\caption{E5: accuracy with extra loops at test time.}
+\end{figure}
+
+\end{document}

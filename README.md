@@ -117,7 +117,7 @@ About 1,200 runs in total. Model checkpoints stay on the cluster and are not in 
 | `results/`, `figures/` | Every run's JSON log and summary tables; all figures |
 | `tests/` | Runner vs. original numpy runner, generators, models, training |
 | `weights/`, `third_party/` | The three LoopedWSP networks and the original numpy runner (MIT license) |
-| `report/` | The LaTeX report and its PDF |
+| `report/` | The report: LaTeX source (`main.tex`, also on Overleaf) and the PDF. Build with `tectonic -X compile report/main.tex` |
 
 ## Acknowledgments
 

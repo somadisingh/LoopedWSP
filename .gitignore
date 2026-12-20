@@ -3,4 +3,4 @@ __pycache__/
 *.pyc
 results/**/logs/
 .DS_Store
-report.html
+report/main.pdf
