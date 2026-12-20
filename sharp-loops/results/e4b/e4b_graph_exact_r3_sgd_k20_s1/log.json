@@ -1,0 +1,611 @@
+{
+ "config": {
+  "task": "graph",
+  "init": "interp",
+  "alpha": 0.0,
+  "tau": 1.0,
+  "wd": 0.0,
+  "shrink": 0.0,
+  "momentum": 0.9,
+  "lr_rel": 20.0,
+  "curv_batch": 256,
+  "curv_iters": 200,
+  "opt": "sgd",
+  "lr": 7.218360737433337e-09,
+  "sgd_c": null,
+  "lr_max": 1.0,
+  "readout_scale": 3.0,
+  "steps": 3000,
+  "batch": 64,
+  "seed": 1,
+  "eval_every": 250,
+  "test_per_size": 200,
+  "max_test_size": null,
+  "device": "auto",
+  "out": "results/e4b",
+  "name": "e4b_graph_exact_r3_sgd_k20_s1"
+ },
+ "device": "cuda",
+ "history": [
+  {
+   "step": 0,
+   "loss": null,
+   "val": 1.0,
+   "ood": {
+    "24": 1.0,
+    "40": 1.0
+   },
+   "probe_max_weight": 0.901168109104359,
+   "weights": {
+    "attn_q": {
+     "dist": 0.0,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 0.0,
+     "scale": 1.0
+    },
+    "mlp": {
+     "dist": 0.0,
+     "scale": 1.0
+    },
+    "emb": {
+     "dist": 0.0,
+     "scale": 1.0
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0000000000000004
+    }
+   }
+  },
+  {
+   "step": 250,
+   "loss": 246.58055261052604,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 246,
+   "time": 75.04957890510559
+  },
+  {
+   "step": 500,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 496,
+   "time": 149.29342675209045
+  },
+  {
+   "step": 750,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 746,
+   "time": 225.1502809524536
+  },
+  {
+   "step": 1000,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 996,
+   "time": 304.1955511569977
+  },
+  {
+   "step": 1250,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 1246,
+   "time": 376.24997305870056
+  },
+  {
+   "step": 1500,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 1496,
+   "time": 445.78091263771057
+  },
+  {
+   "step": 1750,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 1746,
+   "time": 512.5681846141815
+  },
+  {
+   "step": 2000,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 1996,
+   "time": 579.2931911945343
+  },
+  {
+   "step": 2250,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 2246,
+   "time": 645.8849079608917
+  },
+  {
+   "step": 2500,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 2496,
+   "time": 712.275420665741
+  },
+  {
+   "step": 2750,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 2746,
+   "time": 778.5863287448883
+  },
+  {
+   "step": 3000,
+   "loss": 0.0,
+   "val": 0.26,
+   "ood": {
+    "24": 0.0,
+    "40": 0.0
+   },
+   "probe_max_weight": NaN,
+   "weights": {
+    "attn_q": {
+     "dist": 1.3155129618198929e-15,
+     "scale": 1.0
+    },
+    "attn_kvo": {
+     "dist": 299.99166173887374,
+     "scale": 299.9933285273506
+    },
+    "mlp": {
+     "dist": 0.07339983723455637,
+     "scale": 1.0026901496001426
+    },
+    "emb": {
+     "dist": 0.00016235334901402038,
+     "scale": 1.0000000196823602
+    },
+    "out": {
+     "dist": 2.0,
+     "scale": 3.0
+    }
+   },
+   "skipped_nonfinite": 2996,
+   "time": 843.859842300415
+  }
+ ],
+ "resumed": [],
+ "lambda_max": {
+  "start": 10528706276.187527,
+  "end": NaN
+ },
+ "curvature": {
+  "start": {
+   "lam": 10528706276.187527,
+   "converged": true,
+   "iters": 8,
+   "sym": 6.240799480572017e-09,
+   "gnorm": 43.79889163441735,
+   "loss": 0.05599466737124402
+  },
+  "end": {
+   "lam": NaN,
+   "converged": false,
+   "iters": 1,
+   "sym": NaN,
+   "gnorm": NaN,
+   "loss": NaN
+  }
+ },
+ "start_loss": 0.05599466737124402,
+ "test0": [
+  {
+   "size": 3,
+   "acc": 1.0,
+   "ood": false
+  },
+  {
+   "size": 5,
+   "acc": 1.0,
+   "ood": false
+  },
+  {
+   "size": 7,
+   "acc": 1.0,
+   "ood": false
+  },
+  {
+   "size": 9,
+   "acc": 1.0,
+   "ood": false
+  },
+  {
+   "size": 11,
+   "acc": 1.0,
+   "ood": false
+  },
+  {
+   "size": 12,
+   "acc": 1.0,
+   "ood": false
+  },
+  {
+   "size": 16,
+   "acc": 1.0,
+   "ood": true
+  },
+  {
+   "size": 24,
+   "acc": 1.0,
+   "ood": true
+  },
+  {
+   "size": 32,
+   "acc": 1.0,
+   "ood": true
+  },
+  {
+   "size": 40,
+   "acc": 1.0,
+   "ood": true
+  },
+  {
+   "size": 48,
+   "acc": 1.0,
+   "ood": true
+  }
+ ],
+ "end_loss": NaN,
+ "test": [
+  {
+   "size": 3,
+   "acc": 0.115,
+   "ood": false
+  },
+  {
+   "size": 5,
+   "acc": 0.25,
+   "ood": false
+  },
+  {
+   "size": 7,
+   "acc": 0.415,
+   "ood": false
+  },
+  {
+   "size": 9,
+   "acc": 0.45,
+   "ood": false
+  },
+  {
+   "size": 11,
+   "acc": 0.0,
+   "ood": false
+  },
+  {
+   "size": 12,
+   "acc": 0.0,
+   "ood": false
+  },
+  {
+   "size": 16,
+   "acc": 0.0,
+   "ood": true
+  },
+  {
+   "size": 24,
+   "acc": 0.0,
+   "ood": true
+  },
+  {
+   "size": 32,
+   "acc": 0.0,
+   "ood": true
+  },
+  {
+   "size": 40,
+   "acc": 0.0,
+   "ood": true
+  },
+  {
+   "size": 48,
+   "acc": 0.0,
+   "ood": true
+  }
+ ],
+ "train_time": 850.9368932247162
+}
