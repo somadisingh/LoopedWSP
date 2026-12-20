@@ -1,0 +1,1038 @@
+{
+ "per_size": 200,
+ "seed": 0,
+ "results": {
+  "parity": [
+   {
+    "size": 2,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.51,
+    "tokens_mean": 3.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 9.643749239819589e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 3,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.51,
+    "tokens_mean": 4.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.2054686549774484e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 4,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.505,
+    "tokens_mean": 5.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.3501248935747425e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 5,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.53,
+    "tokens_mean": 6.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.446562385972903e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 6,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.54,
+    "tokens_mean": 7.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.5154463091144147e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 7,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.535,
+    "tokens_mean": 8.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.5671092514705758e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 8,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.55,
+    "tokens_mean": 9.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.607291539969883e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 9,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.52,
+    "tokens_mean": 10.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.639437370769287e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 10,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.52,
+    "tokens_mean": 11.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.6657385050597077e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 11,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.545,
+    "tokens_mean": 12.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.6876561169683203e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 12,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.51,
+    "tokens_mean": 13.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.7062017885833004e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 13,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.515,
+    "tokens_mean": 14.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.722098078538997e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 14,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.505,
+    "tokens_mean": 15.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.7358748631673258e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 15,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.51,
+    "tokens_mean": 16.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.7479295497171117e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 16,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.58,
+    "tokens_mean": 17.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.7585660378492787e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 17,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.545,
+    "tokens_mean": 18.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.7680206939666615e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 18,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.51,
+    "tokens_mean": 19.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.776480123124502e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 19,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.54,
+    "tokens_mean": 20.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.7840936093665585e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 20,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.555,
+    "tokens_mean": 21.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.7909820016802275e-20
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 32,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.55,
+    "tokens_mean": 33.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.841079400328111e-20
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 64,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.605,
+    "tokens_mean": 65.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.8842402360851615e-20
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 128,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.51,
+    "tokens_mean": 129.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.9063225241437128e-20
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 256,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.51,
+    "tokens_mean": 257.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.917492553119966e-20
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 512,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.515,
+    "tokens_mean": 513.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.9231102285076957e-20
+     }
+    },
+    "ood": true
+   }
+  ],
+  "chains": [
+   {
+    "size": 1,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.025,
+    "tokens_mean": 3.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 2.250208155952747e-22
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 2,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.035,
+    "tokens_mean": 4.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 3.616405964933621e-22
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 3,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.025,
+    "tokens_mean": 5.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 8.67937431582549e-22
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 4,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.04,
+    "tokens_mean": 6.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 9.00083262383269e-22
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 5,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.045,
+    "tokens_mean": 7.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.2123570472907212e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 6,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.025,
+    "tokens_mean": 8.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.8082029824633507e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 7,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.035,
+    "tokens_mean": 9.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.9930415095602486e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 8,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.035,
+    "tokens_mean": 10.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 2.1698435789578863e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 12,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.035,
+    "tokens_mean": 14.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 3.437307764761251e-21
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 16,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.03,
+    "tokens_mean": 18.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 4.5004163119108485e-21
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 24,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.025,
+    "tokens_mean": 26.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 6.769170139482043e-21
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 32,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.025,
+    "tokens_mean": 34.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 9.337418381599989e-21
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 48,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.035,
+    "tokens_mean": 50.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.4153166384343224e-20
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 60,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.03,
+    "tokens_mean": 62.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.7794272790871655e-20
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 63,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.03,
+    "tokens_mean": 65.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.8694036987935583e-20
+     }
+    },
+    "ood": true
+   }
+  ],
+  "graph": [
+   {
+    "size": 3,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.67,
+    "tokens_mean": 8.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 6.328710438643197e-22
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 2.6040531832145855e-41
+     },
+     "L1h0": {
+      "max_weight": 0.48145833333333327,
+      "entropy": 0.7801150253381425
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 6.750624467892496e-22
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 6.328710438643197e-22
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 4,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.49,
+    "tokens_mean": 10.995,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 8.292052884570276e-22
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 3.718537419432052e-41
+     },
+     "L1h0": {
+      "max_weight": 0.4729620745274824,
+      "entropy": 0.8235580016535031
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 7.721700040652903e-22
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 8.292052884570276e-22
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 5,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.385,
+    "tokens_mean": 14.0,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.050479827911253e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 4.836098768827085e-41
+     },
+     "L1h0": {
+      "max_weight": 0.4630714285714285,
+      "entropy": 0.8533504582215329
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 1.084921789482842e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 1.050479827911253e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 6,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.385,
+    "tokens_mean": 15.96,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.784449439336268e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 5.566971915128684e-41
+     },
+     "L1h0": {
+      "max_weight": 0.49831933322865946,
+      "entropy": 0.7976856498705902
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 1.6909494368918896e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 1.784449439336268e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 7,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.52,
+    "tokens_mean": 17.895,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.762057355600223e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 6.289272499669572e-41
+     },
+     "L1h0": {
+      "max_weight": 0.5170810765812875,
+      "entropy": 0.7680661735788505
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 1.7458005476043427e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 1.762057355600223e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 8,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.41,
+    "tokens_mean": 20.87,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 2.2280431972261155e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 7.395750466799838e-41
+     },
+     "L1h0": {
+      "max_weight": 0.49886783574723964,
+      "entropy": 0.8024234104963356
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 2.109950599168328e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 2.2280431972261155e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 9,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.505,
+    "tokens_mean": 23.89,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 2.56247614865042e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 8.518546480035474e-41
+     },
+     "L1h0": {
+      "max_weight": 0.4771946771841668,
+      "entropy": 0.8417613232528107
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 2.5163556325266036e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 2.56247614865042e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 10,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.465,
+    "tokens_mean": 25.755,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 2.70479896542269e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 9.214889316960022e-41
+     },
+     "L1h0": {
+      "max_weight": 0.5021343796928741,
+      "entropy": 0.8034845972173871
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 2.656691041857177e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 2.70479896542269e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 11,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.55,
+    "tokens_mean": 27.74,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 2.902220639262966e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 9.9533696111513e-41
+     },
+     "L1h0": {
+      "max_weight": 0.5188593186355382,
+      "entropy": 0.7769117073083668
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 2.9832816055504337e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 2.902220639262966e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 12,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.555,
+    "tokens_mean": 30.71,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 3.197920323403585e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 1.1058935138734717e-40
+     },
+     "L1h0": {
+      "max_weight": 0.5005162414984018,
+      "entropy": 0.8057519636268144
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 3.2463240977586217e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 3.197920323403585e-21
+     }
+    },
+    "ood": false
+   },
+   {
+    "size": 16,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.615,
+    "tokens_mean": 40.44,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 4.38856559500183e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 1.4679761558428289e-40
+     },
+     "L1h0": {
+      "max_weight": 0.5047823182897646,
+      "entropy": 0.8042186360903006
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 4.2764947846137595e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 4.38856559500183e-21
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 24,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.605,
+    "tokens_mean": 60.12,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 6.616406074230737e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 2.2001771693706666e-40
+     },
+     "L1h0": {
+      "max_weight": 0.5071855054011237,
+      "entropy": 0.8032818003358868
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 6.624168834604339e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 6.616406074230737e-21
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 32,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.615,
+    "tokens_mean": 79.765,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 8.834959038694801e-21
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 2.9310746761068266e-40
+     },
+     "L1h0": {
+      "max_weight": 0.5098734354419516,
+      "entropy": 0.8012515312741758
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 8.794503237202759e-21
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 8.834959038694801e-21
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 40,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.625,
+    "tokens_mean": 99.32,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.113748296179957e-20
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 3.658732302083665e-40
+     },
+     "L1h0": {
+      "max_weight": 0.5091345678846115,
+      "entropy": 0.8032065541563331
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 1.106405037237017e-20
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 1.113748296179957e-20
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 48,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.675,
+    "tokens_mean": 118.99,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.3564689689924504e-20
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 4.390216791592827e-40
+     },
+     "L1h0": {
+      "max_weight": 0.5059460661026696,
+      "entropy": 0.8060484624244327
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 1.361691282257655e-20
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 1.3564689689924504e-20
+     }
+    },
+    "ood": true
+   },
+   {
+    "size": 64,
+    "acc": 1.0,
+    "n": 200,
+    "majority": 0.63,
+    "tokens_mean": 158.255,
+    "attn": {
+     "L0h0": {
+      "max_weight": 1.0,
+      "entropy": 1.8154485886177614e-20
+     },
+     "L0h1": {
+      "max_weight": 1.0,
+      "entropy": 5.850851251105536e-40
+     },
+     "L1h0": {
+      "max_weight": 0.5059219636521162,
+      "entropy": 0.8079771245948673
+     },
+     "L2h0": {
+      "max_weight": 1.0,
+      "entropy": 1.8164475610229665e-20
+     },
+     "L2h1": {
+      "max_weight": 1.0,
+      "entropy": 1.8154485886177614e-20
+     }
+    },
+    "ood": true
+   }
+  ]
+ }
+}
