@@ -1,3 +1,11 @@
+> [!NOTE]
+> **This branch (`sharp-loops`) holds a course project built on LoopedWSP:** *Do trained looped transformers keep
+> hand-written algorithms?* (NYU Deep Learning, Fall 2026, Project 3).
+> All project code, results and figures are in [`sharp-loops/`](sharp-loops/), with setup and run instructions in
+> [`sharp-loops/README.md`](sharp-loops/README.md). The report is
+> [`sharp-loops/report/report.pdf`](sharp-loops/report/report.pdf).
+> The rest of this README is the original LoopedWSP README, unchanged.
+
 <h1 align="center">
   <img src="assets/villain_claude.svg" alt="Villain Claude logo" height="88" align="middle">&nbsp;
   Looped Weight-Space Programming
