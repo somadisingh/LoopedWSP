@@ -1,3 +1,6 @@
+.venv/
 __pycache__/
 *.pyc
+results/**/logs/
 .DS_Store
+report.html

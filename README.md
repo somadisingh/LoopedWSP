@@ -1,118 +1,156 @@
-> [!NOTE]
-> **This branch (`sharp-loops`) holds a course project built on LoopedWSP:** *Do trained looped transformers keep
-> hand-written algorithms?* (NYU Deep Learning, Fall 2026, Project 3).
-> All project code, results and figures are in [`sharp-loops/`](sharp-loops/), with setup and run instructions in
-> [`sharp-loops/README.md`](sharp-loops/README.md). The report is
-> [`sharp-loops/report/report.pdf`](sharp-loops/report/report.pdf).
-> The rest of this README is the original LoopedWSP README, unchanged.
+# sharp-loops
 
-<h1 align="center">
-  <img src="assets/villain_claude.svg" alt="Villain Claude logo" height="88" align="middle">&nbsp;
-  Looped Weight-Space Programming
-</h1>
-<h3 align="center">LLM-Written Transformers for Long Algorithmic Reasoning</h3>
+Deep Learning Project 3: do gradient-trained looped transformers keep hand-written algorithms?
 
-<p align="center">
-  <a href="https://python-arch.github.io/">Abdelrahman Elsayed</a>*,
-  <a href="https://ahmedheakl.github.io/">Ahmed Heakl</a>*,
-  <a href="https://amshaker.github.io/">Abdelrahman Shaker</a>,
-  <a href="https://sites.google.com/view/fahadkhans">Fahad Khan</a>,
-  <a href="https://salman-h-khan.github.io/">Salman Khan</a>,
-  <a href="https://www.anthropic.com/claude">Claude Opus 5.5</a>
-  <br>
-  <sub>* Equal contribution</sub>
-</p>
+The LoopedWSP networks (Elsayed et al., 2026) are small looped transformers whose weights were written by hand
+(by Claude Opus 5.5), not trained. They stay exact on inputs far longer than they were checked on. Looped transformers
+trained by gradient descent usually do not. This project tests whether that gap comes from weight scale (near-hard
+attention and step-like MLPs), and what training does to a hand-written solution when it starts from it.
 
-<p align="center">
-  <a href="https://mbzuai.ac.ae/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/mbzuai_logo_dark.svg"><img src="assets/mbzuai_logo.svg" alt="MBZUAI, Mohamed bin Zayed University of Artificial Intelligence" height="48"></picture></a>
-</p>
+**Report:** [`report/report.pdf`](report/report.pdf) (source: `report/report.md`, build with `report/build.sh`).
+Every number in it comes from the logs under `results/` and the scripts below.
 
-<p align="center">
-  <a href="https://mbzuai-oryx.github.io/LoopedWSP/"><img src="https://img.shields.io/badge/Blog-Read%20the%20post-eb6834?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik02IDJoOWw1IDV2MTVINnoiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTE1IDJ2NWg1Ii8%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik05IDEyaDhNOSAxNmg4TTkgOGgzIi8%2BPC9zdmc%2B" alt="Read the blog post"></a>
-  <a href="https://mbzuai-oryx.github.io/LoopedWSP/demo/maze.html"><img src="https://img.shields.io/badge/Demo-Maze-2a78d6?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHJlY3QgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHg9IjMiIHk9IjMiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjIiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTMgOWg2TTE1IDN2NmgtNE05IDE1djZNMjEgMTVoLTZ2LTNNOSAxNWgzIi8%2BPGNpcmNsZSBjeD0iNiIgY3k9IjYiIHI9IjEuNiIgZmlsbD0id2hpdGUiLz48Y2lyY2xlIGN4PSIxOCIgY3k9IjE4IiByPSIxLjYiIGZpbGw9IndoaXRlIi8%2BPC9zdmc%2B" alt="Maze demo"></a>
-  <a href="https://mbzuai-oryx.github.io/LoopedWSP/demo/index.html"><img src="https://img.shields.io/badge/Demo-Tower%20of%20Hanoi-6250d6?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGQ9Ik0yIDIxaDIwTTUgMjFWOE0xMiAyMVY4TTE5IDIxVjgiLz48cmVjdCB4PSIxLjUiIHk9IjE3IiB3aWR0aD0iNyIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyLjUiIHk9IjEzLjUiIHdpZHRoPSI1IiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMuNSIgeT0iMTAiIHdpZHRoPSIzIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg%3D%3D" alt="Tower of Hanoi demo"></a>
-  <a href="https://huggingface.co/spaces/ahmedheakl/LoopedWSP"><img src="https://img.shields.io/badge/Hugging%20Face-Space-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black" alt="Hugging Face Space"></a>
-</p>
+### Findings in short
 
-<p align="center">
-  <img src="assets/teaser.png" width="100%" alt="Two panels. On the left, a confused cartoon Claude is asked to solve a maze itself, draws a path that runs into a wall, and solves 26% of the test mazes. On the right, a scheming cartoon Claude works the weights of a small transformer like a puppeteer, and the transformer loops until it finds the right path, solving 100% of the test mazes.">
-</p>
+- **E0:** the written networks are exact at every size we test (parity to 512 bits, chains to 63 hops, graph to 64
+  nodes). Our PyTorch runner matches the original numpy runner.
+- **E1:** blurring the written attention breaks long inputs first, but the real limit is that the written loops need
+  near-exact internal values (E6).
+- **E2/E3:** looped models trained from scratch (Yang et al., Fan et al. recipes, plus non-looped baselines) do not
+  generalize far beyond the training sizes. Test-time sharpening does not help.
+- **E4:** training from the written weights repairs damaged *chains* networks, but on *parity* and *graph* it lowers
+  the loss and loses longer inputs. The harm comes from weights that are exactly zero in the written network.
+  Freezing those zeros keeps every graph size at 100%.
+- **E5/E6:** trained models fail with near-miss answers; copying the written states step by step helps only at the
+  next sizes.
 
-We asked Claude Opus 5.5 to find the shortest path through hard 30×30 mazes from [Maze-Hard](https://huggingface.co/datasets/sapientinc/maze-30x30-hard-1k), a benchmark whose shortest paths run longer than 110 steps. It solved only 26% of the test mazes it was given. So we asked it for something else, a transformer that solves the mazes. In one Claude Code session, Claude set all 19,936 weights of a small transformer by hand, with no training. It had the final weights 39 minutes after it received the task, at a cost of about $19. That transformer solves 100% of the test mazes.
+## Setup
 
-The trick is the loop. The transformer is a single block that runs over and over, with each pass moving a shortest-path search one step further. A bigger maze therefore needs more passes rather than more weights. The same weights solve 100% of the mazes we generated at 60×60 and at 100×100, even though Claude checked the transformer only on mazes up to 45×45. The 19,936 weights aren't a minimum either. With a cap of 1,000 weights, a fresh Claude Code session wrote a maze transformer with only 928. Trained models such as LDT and EBR use about 1,900× more, yet this one still solves 100%. In our runs, gradient descent didn't find these weights. When we reset Claude's transformer to random weights and trained it on the same 1,000 training mazes, every run solved 0% of the test mazes.
-
-We call this approach *looped weight-space programming*. Claude used it on eight more tasks from well-known benchmarks, writing a transformer for each that solved every test problem we gave it. Here are three of them.
-
-- **Sudoku-Extreme.** The transformer guesses and backtracks when it gets stuck, and it solved every one of the 141,040 test puzzles we ran.
-- **Tower of Hanoi.** One block of 3,686 weights loops over 2 million times to play all 1,048,575 moves of the 20-disk puzzle without a single mistake.
-- **GraphWalks.** The transformer reads prompts of up to 1 million tokens and scores 100%, against 66.8% for Claude Opus 5.5 itself.
-
-The weights of every transformer and the prompts Claude received are all in this repository.
-
-## Watch it solve a maze
-
-<p align="center">
-  <a href="https://mbzuai-oryx.github.io/LoopedWSP/#maze-hero"><img src="assets/maze_hero.gif" width="520" alt="Figure 2 of the blog. A 30 by 30 maze from Maze-Hard. Blue shading spreads from the goal G one cell per loop until it reaches the start S at loop 111. An orange path then grows from S back to G, and the maze is solved at loop 222."></a>
-</p>
-
-This is Figure 2 from the blog, drawn from the transformer's real state after every loop as it solves the first Maze-Hard test maze. In every loop, a wave of distances spreads one cell further from the goal G, shaded light to dark. Once it visits the start cell S, after 111 loops, the path grows from S back to G one cell per loop, until the maze is solved after 222 loops. You can also run the transformer yourself in the [in-browser demo](https://mbzuai-oryx.github.io/LoopedWSP/demo/maze.html).
-
-## Results
-
-<p align="center">
-  <img src="assets/results_glance.png" width="640" alt="Bar chart of accuracy on ten tasks. On each task an orange line marks the transformer Claude wrote at 100%. The bars show the strongest trained models and LLMs we found. LDT reaches 99.8% on Maze-Hard, Sotaku v2 98.96% on Sudoku-Extreme and Gemini 4 Carbon 96.2% on GraphWalks. Trained models score 0% on graph search, 53.8% on parity and 3.5% on reasoning chains. On BIG-Bench the best scores are 69.6% for Boolean Expressions, 33.2% for Dyck Languages, 81.2% for Web of Lies and 56.9% for Shuffled Objects.">
-</p>
-
-The transformer Claude wrote for each task scores 100% (the orange line). The bars show the strongest trained models and LLMs we found for each task, Claude Opus 5.5 answering in text among them.
-
-<p align="center">
-  <img src="assets/maze_training.png" width="680" alt="Line chart of Maze-Hard test mazes solved against training time on a log scale. A star marks the transformer Claude wrote at 100%, ready after 39 minutes for $19 in tokens. Models trained by gradient descent rise more slowly and level off below it, led by EBR at 93.5%, FPRM at 92.6%, Looped Flows at 92.2% and TRM at 91.6%, with HRM at 81.7% and a standard transformer at 45.8%. The same architecture Claude wrote, trained from random weights by gradient descent, stays at 0%.">
-</p>
-
-Gradient descent doesn't find this solution. Claude had the maze transformer ready 39 minutes after it received the task, for about $19 in tokens. Every other line is a model trained by gradient descent on one H200 GPU, and the best of them, EBR, reaches 93.5%. Trained from random weights, the same architecture Claude wrote solves 0%.
-
-<p align="center">
-  <img src="assets/hanoi_disks.png" width="720" alt="Line chart of Tower of Hanoi accuracy against the number of disks. The transformer Claude wrote stays at 100% from 1 to 20 disks, playing 1,048,575 moves at 20 disks with zero mistakes. Claude 3.7 Sonnet (thinking) and DeepSeek-R1 drop to 0% by 11 disks.">
-</p>
-
-The puzzles show the loop at work. Claude 3.7 Sonnet (thinking) and DeepSeek-R1 drop to 0% by 11 disks, while the Tower of Hanoi transformer plays all 1,048,575 moves of the 20-disk puzzle with zero mistakes. Its Checker Jumping sibling finds the fewest possible moves at every size up to 40 per side.
-
-## Run the weights
-
-The `weights/` folder holds ten of the transformers together with `run.py`, one short script that runs any of them. It needs only Python 3 and numpy.
-
-```bash
-cd weights
-python run.py maze --random 30
-python run.py hanoi 10
+```
+cd sharp-loops
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
 ```
 
-Each command prints the answer and checks it. [`weights/README.md`](weights/README.md) shows how to run all ten.
+(or `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`). Everything below runs on a laptop CPU.
 
-## Prompts
+## Layout
 
-The [`prompts/`](prompts/) folder holds the first message Claude received in each experiment, word for word. That includes the task descriptions for writing each transformer and the prompts behind Figure 10 of the blog post. [`prompts/README.md`](prompts/README.md) says which file belongs to which result.
+| Path | What |
+|---|---|
+| `src/looped.py` | The generic LoopedWSP forward pass in PyTorch: batched, padded, per-input loop counts, float64, differentiable. Also attention-sharpness statistics. |
+| `src/data.py` | Seeded generators for parity, chains and graph search (same distributions as upstream), size ranges, batching. |
+| `src/sharpen.py` | Softening: divide one parameter group (attention Wq, MLP, embeddings, all, readout) by τ. |
+| `src/evaluate.py` | Accuracy and attention statistics on a fixed input set. |
+| `scripts/e0_reproduce.py` | E0: the written networks are exact at every size, run by our runner. |
+| `scripts/e1_soften.py` | E1: softening dose-response (accuracy against τ and input size). |
+| `scripts/fig_e1.py` | Figures and summary table for E1. |
+| `src/models.py` | E2 baselines trained from scratch on the same tokens: looped (Yang: fixed b loops, loss over the last T; Fan: loops grow with the input) and non-looped, pre-LN, no position encoding. Test-time attention options for E3 (temperature, log-n scaling, hard attention). |
+| `src/train.py` | One trainer for every arm: on-the-fly data from the check range (optional size curriculum), fixed validation and test sets, resumable state, final test across sizes. |
+| `scripts/e2_grid.py` | The settings sweep and the main E2 grid; runs a group of runs side by side on one GPU, with per-run job locks. |
+| `scripts/hpc/` | SLURM files for the NYU burst cluster: `setup.sh` (env), `submit.sh` (groups → A100 jobs spread over three accounts), `group.sbatch`, `watch.sbatch` (resubmits cancelled runs). |
+| `scripts/fig_e2.py` | E2 figure (accuracy against size per arm) and summary table with 95% intervals over seeds. |
+| `src/e3.py` | E3: test-time sharpening of a trained model (temperature, log-n scaling beyond the training length, hard attention; all layers or one layer); logs every prediction. |
+| `src/warmstart.py`, `src/curvature.py` | E4: train the written architecture from the written weights (exact, perturbed per entry, softened), SGD with the step set relative to the curvature bound 2 (1 + momentum) / lambda_max, or Adam; logs the loss on a fixed batch before and after, the full test at step 0, and whether the eigenvalue estimate converged. |
+| `src/e5.py`, `src/e5_probe.py` | E5: accuracy after every loop, attention sharpness per head (all rows and the answer row), error types; for E4 runs, hidden-state drift and where the answer margin moved (states vs. readout). |
+| `scripts/fig_e3_e4.py`, `scripts/fig_e4b.py`, `scripts/fig_e5.py` | Figures and summary tables for E3, E4 (first and second grid) and E5. |
+| `src/state_sup.py`, `scripts/fig_e6.py` | E6 (state supervision): fresh looped models trained with the written network's hidden state after every loop as extra targets (standard looped model with a state head, or the written architecture with fresh weights, with or without a learnable weight scale); supervision on the answer only, the final state, every loop, or one step from the written state. |
+| `src/reeval.py` | Re-evaluates a finished E2 run: accuracy per answer class (graph reachable / unreachable / by distance), a fixed trivial baseline, and maximum-confidence loop counts (Fan et al. 2025, Eq. 2). |
+| `src/e4_control.py` | E4 controls on finished warm starts: the trained displacement scaled by f, Gaussian or shuffled displacements of the same norm per tensor, readout-only scaling; and start/end loss on 4096 fresh inputs. |
+| `scripts/e6_noise.py` | The written network with noise added to its state after every loop: accuracy and state error against noise size and input size. |
+| `scripts/e2_ties.py` | Parity: longer-input accuracy of every recipe tied at the best validation score. |
+| `tests/` | PyTorch vs. upstream numpy runner on 500 inputs per task; padding; gradients; generator answers checked by independent solvers. |
+| `weights/` | The three LoopedWSP networks used here (copied unchanged). |
+| `third_party/loopedwsp_run.py` | The upstream numpy runner (MIT), with its weights path changed. Used for prompts, reference answers and the equivalence test. |
 
-## Credits
+## Data and splits
 
-This work builds on [Weight-Space Programming](https://rikiyat.github.io/blog/weight-space-programming/) (Takehi, Teoh, Zhang and Khattab, MIT CSAIL, 2026). Maze-Hard and Sudoku-Extreme come from the [HRM paper](https://arxiv.org/abs/2506.21734) (Wang et al.), BIG-Bench Hard from Suzgun et al. and BIG-Bench Extra Hard from Kazemi et al. The Tower of Hanoi and Checker Jumping puzzles follow [The Illusion of Thinking](https://arxiv.org/abs/2506.06941) (Shojaee et al., 2025). The blog post lists all related work.
+No dataset is downloaded. Inputs come from seeded generators (`src/data.py`) that follow the LoopedWSP code.
+Training inputs are drawn fresh inside the training sizes (parity 2–20 bits, chains 1–8 hops, graph 3–12 nodes).
+Validation is a fixed set of 1,000 inputs inside the training sizes, used only to pick learning rates and checkpoints.
+Test sets are fixed by seed (200 inputs per size) and include longer inputs (parity to 512 bits, chains to 60 hops,
+graph to 48 nodes).
 
-## Citation
+## Reproduce
 
-If you use this work, please cite it as follows.
-
-```bibtex
-@misc{elsayed2026written,
-  title        = {{Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning}},
-  author       = {Elsayed, Abdelrahman and Heakl, Ahmed and Shaker, Abdelrahman and Khan, Fahad and Khan, Salman and {Claude Opus 5.5}},
-  year         = {2026},
-  month        = nov,
-  howpublished = {\url{https://mbzuai-oryx.github.io/LoopedWSP/}},
-  note         = {Blog post}
-}
+```
+.venv/bin/python -m pytest -q tests                 # about 20 s
+.venv/bin/python scripts/e0_reproduce.py            # about 2 min
+for t in parity chains graph; do .venv/bin/python scripts/e1_soften.py --task $t; done   # about 40 min in total
+.venv/bin/python scripts/fig_e1.py
 ```
 
-## License
+E2 to E6 run on a GPU cluster with SLURM (NYU burst, A100s). From `sharp-loops/` on the cluster:
 
-Everything in this repository and on the blog, including the code, weights, text, figures and animations, is released under the [MIT license](LICENSE).
+```
+bash scripts/hpc/setup.sh                      # env + tests (uv, Python 3.12)
+# one watcher submits every grid (6 runs per A100 job) and resubmits cancelled runs until all are finished
+sbatch --export=ALL,GRIDS="sweep e4b main2 e3b e5b e5pb e6sweep e6 fanp e2g e2b e5pc e4c e4t e4d",GROUP=6 scripts/hpc/watch.sbatch
+```
+
+| Grid | What | Results |
+|---|---|---|
+| `sweep` | lr {1e-4, 3e-4, 1e-3} x batch {64, 256} for every task and arm, seed 0, 20000 steps | `results/e2/sweep/` |
+| `main2` | 3 seeds of the recipe each (task, arm) won on in-distribution validation (rule in `scripts/e2_grid.py:select_recipes`) | `results/e2/` |
+| `e3b`, `e5b` | E3 and E5 on the `main2` models | `results/e3b/`, `results/e5b/` |
+| `e4b` | warm starts: step-size sweeps (SGD, Adam) at readout scales 1, 3, 10; perturbed, softened and shrinking starts; 3 seeds | `results/e4b/` |
+| `e5pb` | state drift and margin split of the `e4b` runs | `results/e5b/e5p_*` |
+| `e6sweep`, `e6` | E6: lr sweep per (task, student, supervision) at seed 0, then seeds 1 and 2 of the winner | `results/e6/` |
+| `fanp` | Fan et al. 2025 parity recipe as published (1-layer block, width 256, 64 heads, batch 64, lr 1e-4, cosine after the curriculum, 100k steps, EMA 0.9999, T(n) = n, max-confidence stopping), 5 seeds | `results/e2fp/` |
+| `e2g` | graph E2 arms trained 3x longer (60k steps) at lr 1e-3 and 3e-3, 3 seeds; checkpoints by (val accuracy, -val loss) | `results/e2g/` |
+| `e2b` | re-evaluation of the `main2` models (`src/reeval.py`) | `results/e2b/` |
+| `e5pc` | the `e5pb` probe with non-finite states counted as flipped and both orders of the split | `results/e5b/e5p2_*` |
+| `e4c` | E4 controls (`src/e4_control.py`) on 6 warm-start settings per task, 3 seeds, plus fresh-batch losses of every `e4b` run | `results/e4c/` |
+| `e4t` | E4 tuning from the two train-and-lose cases: smaller steps, `--trainable support/readout`, `--train-max` (also train on longer inputs), 3 seeds | `results/e4t/` |
+| `e4d` | Matched-norm dose response and support/zeros split of those two cases (`src/e4_control.py --mode dose`) | `results/e4c/e4d_*` |
+| `main`, `e3`, `e4`, `e4pilot`, `e5`, `e5p` | the first pass (before the audit), kept for reference | `results/e2`, `archive/first_pass/` |
+
+The HPC scripts are specific to NYU's burst cluster (partition names, accounts, Open OnDemand); elsewhere, run the
+same commands without SLURM: `python scripts/e2_grid.py --grid <grid> --list` lists the runs, and
+`python scripts/e2_grid.py --grid <grid> --indices 0,1,2` runs some of them side by side on the local machine.
+
+Training one model locally (CPU or Apple MPS; about 1 hour for 20k steps on a laptop):
+
+```
+.venv/bin/python -m src.train --task chains --arm fan --seed 0 --steps 20000 --batch 256 --lr 3e-4 --curriculum 0.5 --out results/local
+```
+
+### Settings and compute
+
+| | E2 baselines | E4 warm starts | E6 state supervision |
+|---|---|---|---|
+| model | pre-LN transformer, d 128, 4 heads, 2 layers (NL8: 8), NoPE, GELU MLP x4 | the written network (float64) | `std`: E2 Fan model + state head; `wsp`: written architecture, fresh weights |
+| optimizer | AdamW (0.9, 0.98), wd 0.01, warmup 1000, cosine to 0.1 lr, clip 1 | SGD momentum 0.9 at k x 2(1+0.9)/lambda_max, or Adam | AdamW, as E2 |
+| steps, batch | 20k, 64 or 256 (swept), size curriculum over the first half | 3000, 64 | 20k, 256 |
+| lr | swept {1e-4, 3e-4, 1e-3}, chosen on validation | k in 0.01..20; Adam 1e-11..1e-4 | swept, 3 values per setting |
+| seeds | 3 (sweep: 1) | 3 | 3 |
+| wall-clock, summed over runs | sweep 35 h (80 runs), main 22 h (45 runs) | 72 h (540 runs, CPU float64) | 123 h (165 runs) |
+
+GPU runs shared one A100 4-12 at a time (`scripts/hpc/group.sbatch`), so GPU-hours are about a sixth of the summed
+wall-clock. E0, E1, E3 and E5 are inference only (about 1 h each).
+
+
+Then, on any machine with the logs:
+
+```
+.venv/bin/python scripts/fig_e2.py             # figures/e2_accuracy_vs_size_best.png, results/e2/summary_best.md
+.venv/bin/python scripts/fig_e3_e4.py          # figures/e3_test_time_sharpening.png, results/e3b/summary.md
+.venv/bin/python scripts/fig_e4b.py            # figures/e4b_*.png, results/e4b/summary.md
+.venv/bin/python scripts/fig_e5.py             # figures/e5_*.png, results/e5b/summary.md
+.venv/bin/python scripts/fig_e6.py             # figures/e6_*.png, results/e6/summary.md
+.venv/bin/python scripts/e6_noise.py           # figures/e6_written_noise.png, results/e6/written_noise.json (~10 min, CPU)
+.venv/bin/python scripts/fig_reruns.py         # figures/e2_graph_by_distance.png, figures/e2_fan_parity.png
+.venv/bin/python scripts/fig_e4_final.py       # figures/e4_controls.png, e4_dose.png, e4_tradeoff.png
+.venv/bin/python scripts/fig_overview.py       # figures/overview.png
+.venv/bin/python scripts/e2_ties.py            # results/e2/parity_ties.md
+```
+
+Superseded first-pass results (before the audits) are in `archive/first_pass/`.
+
+Model checkpoints (`best.pt`, `last.pt`, `state.pt`) stay on the cluster and are not part of the repository.
+
+## Acknowledgments
+
+The written networks and the numpy runner come from [LoopedWSP](https://mbzuai-oryx.github.io/LoopedWSP/) (MIT
+license, `third_party/LOOPEDWSP_LICENSE`). A coding LLM (Claude Code, Claude Opus 5.5) helped write and test the code,
+run the HPC jobs, audit the experiments, make the figures and draft the report. The author checked the code and the
+results.
