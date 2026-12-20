@@ -88,7 +88,7 @@ nothing on short inputs, but it can grow over many loops and break long inputs.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.8\linewidth]{overview.png}
+\includegraphics[width=0.86\linewidth]{overview.png}
 \caption{(a) A looped transformer: the same block runs $R$ times. (b) How my experiments connect.}
 \label{fig:overview}
 \end{figure}
@@ -312,7 +312,7 @@ Graph (16--48 nodes) & $0.63\pm0.01$ & $0.58\pm0.12$ & $0.57\pm0.16$ & $0.64\pm0
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.9\linewidth]{e2_accuracy_vs_size_best.png}
+\includegraphics[width=\linewidth]{e2_accuracy_vs_size_best.png}
 \caption{E2: accuracy against input size. Lines: mean over seeds; bands: min to max. Black: the written network.}
 \label{fig:e2}
 \end{figure}
@@ -356,7 +356,7 @@ This is the paper's open question. The answer depends on the task (Figure~\ref{f
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.92\linewidth]{e4_controls.png}
+\includegraphics[width=\linewidth]{e4_controls.png}
 \caption{E4 controls: longer-input accuracy at the start, after training, and after random changes of the same size
 (Gaussian, shuffled). Dots: seeds.}
 \label{fig:e4c}
@@ -369,7 +369,7 @@ The zeros-only part gives the full loss drop and the full harm; the non-zero par
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.58\linewidth]{e4_dose.png}
+\includegraphics[width=0.64\linewidth]{e4_dose.png}
 \caption{E4 dose response: a fraction $f$ of the trained change (blue) or a same-size random change (orange). Top:
 longer-input accuracy. Bottom: fresh loss $\div$ start loss. Markers at the right: zeros-only and non-zeros-only parts.}
 \label{fig:dose}
@@ -395,7 +395,7 @@ readout-only training, frozen zeros, and training on longer inputs too (Figure~\
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.68\linewidth]{e4_tradeoff.png}
+\includegraphics[width=0.74\linewidth]{e4_tradeoff.png}
 \caption{E4 tuning: each run is one point. x: fresh-loss reduction. y: worst accuracy over all sizes. Shaded: my
 goal. Runs at the far left blew up.}
 \label{fig:tradeoff}
@@ -418,7 +418,7 @@ $10^{3}$--$10^{5}$, and the tolerance shrinks as inputs grow. Trained models do 
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=0.64\linewidth]{e6_written_noise.png}
+\includegraphics[width=0.7\linewidth]{e6_written_noise.png}
 \caption{E6: the written network with noise added after every loop. Top: accuracy. Bottom: final-state error.}
 \label{fig:noise}
 \end{figure}
