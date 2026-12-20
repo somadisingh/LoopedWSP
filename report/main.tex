@@ -8,6 +8,7 @@
 \titlespacing*{\subsection}{0pt}{4pt}{2pt}
 \usepackage{microtype}
 \usepackage{graphicx}
+\usepackage{float}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
@@ -488,40 +489,41 @@ HPC jobs and thoroughly audit the experiments performed by the author.
 \appendix
 \section{More figures}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
-\begin{minipage}[t]{0.49\linewidth}\centering
-\includegraphics[width=\linewidth]{e2_graph_by_distance.png}
+\includegraphics[width=1.0\linewidth]{e2_graph_by_distance.png}
 \caption{E2 graph, 60k steps: accuracy on large graphs by true distance. Only the Fan model passes distance 3.}
 \label{fig:graphdist}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}\centering
-\includegraphics[width=\linewidth]{e2_fan_parity.png}
-\caption{E2: the exact Fan et al.\ parity recipe, 5 seeds.}
-\end{minipage}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.85\linewidth]{e3_test_time_sharpening.png}
+\includegraphics[width=0.8\linewidth]{e2_fan_parity.png}
+\caption{E2: the exact Fan et al.\ parity recipe, 5 seeds.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\linewidth]{e3_test_time_sharpening.png}
 \caption{E3: test-time sharpening of the E2 models.}
 \end{figure}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
-\begin{minipage}[t]{0.49\linewidth}\centering
-\includegraphics[width=\linewidth]{e5_error_types.png}
+\includegraphics[width=0.9\linewidth]{e5_error_types.png}
 \caption{E5: error types on chains, with a chance baseline.}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\linewidth}\centering
-\includegraphics[width=\linewidth]{e5_overthinking.png}
-\caption{E5: accuracy with extra loops at test time.}
-\end{minipage}
 \end{figure}
 
-\begin{figure}[h]
+\clearpage
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.75\linewidth]{e6_accuracy_vs_size.png}
+\includegraphics[width=0.72\linewidth]{e5_overthinking.png}
+\caption{E5: accuracy with extra loops at test time.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.97\linewidth]{e6_accuracy_vs_size.png}
 \caption{E6: fresh models trained with the written states as extra targets.}
 \label{fig:e6}
 \end{figure}
