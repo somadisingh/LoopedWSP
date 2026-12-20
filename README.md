@@ -10,19 +10,19 @@ again, so bigger inputs get more loops. The written networks are exact on inputs
 authors checked. Trained looped transformers are not: they learn the training sizes and fail on longer inputs. The
 authors leave an open question: if training starts from a written network, does it keep that ability or wash it out?
 
-## Our question and why
+## My question and why
 
 **Why do the written networks generalize to longer inputs when trained ones do not, and what does gradient descent
-do to a written solution?** Our hypothesis was *sharpness*: the written networks use huge weights, so each token
+do to a written solution?** My hypothesis was *sharpness*: the written networks use huge weights, so each token
 attends to exactly one other token. Training on short inputs gives no reason to stay that sharp, and a small blur
-could grow over many loops. We test this on three LoopedWSP tasks: **parity** (odd or even number of 1s), **chains**
+could grow over many loops. I test this on three LoopedWSP tasks: **parity** (odd or even number of 1s), **chains**
 (follow n pointers) and **graph** (shortest distance between two nodes).
 
 ![overview](figures/overview.png)
 
-## What we did and what we found
+## What I did and what I found
 
-| | What we did | Why | Result |
+| | What I did | Why | Result |
 |---|---|---|---|
 | **E0** | Rebuilt the LoopedWSP runner in PyTorch and checked the written networks | Every later experiment needs a correct, differentiable runner | Matches the original exactly; written networks are 100% correct at every size (parity to 512 bits, chains to 63 hops, graph to 64 nodes) |
 | **E1** | Blurred one weight group of the written networks (divide by τ), no training | Tests the sharpness hypothesis directly | Blurred attention breaks long inputs first (chains τ = 5: 1.00 in range, 0.49 longer). But chains breaks at 99.99% sharp attention, so sharpness alone is not the answer |
