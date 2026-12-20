@@ -1,156 +1,126 @@
-# sharp-loops
+# Do trained looped transformers keep hand-written algorithms?
 
-Deep Learning Project 3: do gradient-trained looped transformers keep hand-written algorithms?
+Somaditya Singh · NYU Deep Learning, Fall 2026, Project 3 · **Report:** [`report/report.pdf`](report/report.pdf)
 
-The LoopedWSP networks (Elsayed et al., 2026) are small looped transformers whose weights were written by hand
-(by Claude Opus 5.5), not trained. They stay exact on inputs far longer than they were checked on. Looped transformers
-trained by gradient descent usually do not. This project tests whether that gap comes from weight scale (near-hard
-attention and step-like MLPs), and what training does to a hand-written solution when it starts from it.
+## Background: the original work
 
-**Report:** [`report/report.pdf`](report/report.pdf) (source: `report/report.md`, build with `report/build.sh`).
-Every number in it comes from the logs under `results/` and the scripts below.
+[LoopedWSP](https://mbzuai-oryx.github.io/LoopedWSP/) (Elsayed et al., 2026) wrote the weights of small *looped
+transformers* by hand, with an LLM, instead of training them. A looped transformer runs the same block again and
+again, so bigger inputs get more loops. The written networks are exact on inputs far larger than any size their
+authors checked. Trained looped transformers are not: they learn the training sizes and fail on longer inputs. The
+authors leave an open question: if training starts from a written network, does it keep that ability or wash it out?
 
-### Findings in short
+## Our question and why
 
-- **E0:** the written networks are exact at every size we test (parity to 512 bits, chains to 63 hops, graph to 64
-  nodes). Our PyTorch runner matches the original numpy runner.
-- **E1:** blurring the written attention breaks long inputs first, but the real limit is that the written loops need
-  near-exact internal values (E6).
-- **E2/E3:** looped models trained from scratch (Yang et al., Fan et al. recipes, plus non-looped baselines) do not
-  generalize far beyond the training sizes. Test-time sharpening does not help.
-- **E4:** training from the written weights repairs damaged *chains* networks, but on *parity* and *graph* it lowers
-  the loss and loses longer inputs. The harm comes from weights that are exactly zero in the written network.
-  Freezing those zeros keeps every graph size at 100%.
-- **E5/E6:** trained models fail with near-miss answers; copying the written states step by step helps only at the
-  next sizes.
+**Why do the written networks generalize to longer inputs when trained ones do not, and what does gradient descent
+do to a written solution?** Our hypothesis was *sharpness*: the written networks use huge weights, so each token
+attends to exactly one other token. Training on short inputs gives no reason to stay that sharp, and a small blur
+could grow over many loops. We test this on three LoopedWSP tasks: **parity** (odd or even number of 1s), **chains**
+(follow n pointers) and **graph** (shortest distance between two nodes).
 
-## Setup
+![overview](figures/overview.png)
 
-```
-cd sharp-loops
+## What we did and what we found
+
+| | What we did | Why | Result |
+|---|---|---|---|
+| **E0** | Rebuilt the LoopedWSP runner in PyTorch and checked the written networks | Every later experiment needs a correct, differentiable runner | Matches the original exactly; written networks are 100% correct at every size (parity to 512 bits, chains to 63 hops, graph to 64 nodes) |
+| **E1** | Blurred one weight group of the written networks (divide by τ), no training | Tests the sharpness hypothesis directly | Blurred attention breaks long inputs first (chains τ = 5: 1.00 in range, 0.49 longer). But chains breaks at 99.99% sharp attention, so sharpness alone is not the answer |
+| **E2** | Trained looped (Yang et al., Fan et al. recipes) and non-looped models from scratch, equal tuning, 3 seeds | The baseline: do trained models generalize? | No. Parity is at chance from 64 bits, even with Fan et al.'s exact recipe; chains partly reaches 12–16 hops; graph models mostly answer "unreachable" |
+| **E3** | Sharpened the trained models' attention at test time | If blur is the problem, sharpening should help | It does not help longer inputs |
+| **E4** | Trained *starting from* the written weights, with random-change controls of the same size | The paper's open question | Depends on the task (below) |
+| **E5** | Looked at the trained models' errors and extra loops | Find out how they fail | Near-miss answers; extra loops never help |
+| **E6** | Trained fresh models to copy the written network's state after every loop; added noise to the written network | Can a model learn the written steps? How precise must they be? | Helps only at the next sizes. The written loops need near-exact values: noise of 1e-4 breaks parity beyond 14 bits |
+
+**E4 in short.** On *chains*, training repairs a damaged written network (24 hops 0.76 → 1.00), and random changes of
+the same size do not. On *parity* and *graph*, training lowers the loss but loses longer inputs (parity 64–512 bits →
+chance; graph 1.00 → 0.77). 99.95% (parity) and 87% (graph) of the harmful change sits on weights that are exactly
+zero in the written network. Freezing those zeros, or training only the readout, keeps every graph size at 100% with
+an 18–21% lower loss. No setting worked for parity.
+
+![E4 controls](figures/e4_controls.png)
+*E4: accuracy on longer inputs before training, after training, and after random changes of the same size.*
+
+![E4 dose response](figures/e4_dose.png)
+*E4: apply a fraction of the trained change (blue) or a same-size random change (orange). On graph, only the trained
+direction does harm.*
+
+![E4 tuning](figures/e4_tradeoff.png)
+*E4 tuning: every run, as loss reduction against the worst accuracy over all sizes.*
+
+![E1 softening](figures/e1_accuracy_vs_size.png)
+*E1: accuracy against input size after blurring one weight group by τ.*
+
+![E2 trained from scratch](figures/e2_accuracy_vs_size_best.png)
+*E2: models trained from scratch (black: the written network).*
+
+![E6 noise](figures/e6_written_noise.png)
+*E6: the written network with noise added after every loop.*
+
+**Bottom line.** The written networks generalize because their attention is sharp *and* their internal values are
+near-exact. Trained models reach neither. Training from a written network repairs it (chains) or washes it out
+(parity, graph), and the washout comes from switching on weights that the written network keeps at zero.
+
+## Reproduce
+
+```bash
 uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python -m pytest -q tests                      # 38 tests, about 25 s
+.venv/bin/python scripts/e0_reproduce.py                 # E0, about 2 min on a CPU
+for t in parity chains graph; do .venv/bin/python scripts/e1_soften.py --task $t; done   # E1, about 40 min
 ```
 
-(or `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt`). Everything below runs on a laptop CPU.
+E2–E6 ran on single A100 GPUs (NYU HPC, SLURM). `bash scripts/hpc/setup.sh` builds the environment there, and one
+watcher job submits every grid and resubmits cancelled runs:
+
+```bash
+sbatch --export=ALL,GRIDS="sweep main2 e3b e5b e5pb e6sweep e6 fanp e2g e2b e5pc e4b e4c e4t e4d e4g",GROUP=6 scripts/hpc/watch.sbatch
+```
+
+Without SLURM: `python scripts/e2_grid.py --grid <grid> --list` lists a grid's runs, and
+`python scripts/e2_grid.py --grid <grid> --indices 0,1,2` runs some of them on the local machine. All run logs are
+in `results/`, so every figure can be redrawn without training:
+
+```bash
+for f in fig_e1 fig_e2 fig_e3_e4 fig_e4b fig_e5 fig_e6 fig_reruns fig_e4_final fig_overview; do .venv/bin/python scripts/$f.py; done
+```
+
+**Data.** No download: `src/data.py` generates inputs with fixed seeds, following the LoopedWSP code. Training
+inputs are drawn fresh inside the training sizes (parity 2–20 bits, chains 1–8 hops, graph 3–12 nodes). Validation is
+a fixed set of 1,000 inputs inside those sizes, used only to choose learning rates and checkpoints. Test sets are fixed
+by seed (200 inputs per size) and include longer inputs (parity to 512 bits, chains to 60 hops, graph to 48 nodes).
+
+**Settings.**
+
+| | E2 from scratch | E4 from the written weights | E6 state copying |
+|---|---|---|---|
+| model | pre-LN transformer, width 128, 4 heads, 2 layers (non-looped: 2 or 8), no position encoding | the written network, float64 | E2 Fan model + state head, or the written architecture with fresh weights |
+| optimizer | AdamW, wd 0.01, warm-up 1000, cosine, clip 1 | SGD (momentum 0.9) at k · 2(1+0.9)/λ_max, or Adam | AdamW |
+| steps, batch | 20k (graph also 60k), batch 64 or 256 | 3000, 64 | 20k, 256 |
+| learning rate | swept {1e-4, 3e-4, 1e-3}, chosen on validation | k 0.01–20; Adam 1e-12–1e-4 | swept, 3 values |
+| seeds | 3 (Fan parity recipe: 5) | 3 | 3 |
+
+About 1,200 runs in total. Model checkpoints stay on the cluster and are not in the repository.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `src/looped.py` | The generic LoopedWSP forward pass in PyTorch: batched, padded, per-input loop counts, float64, differentiable. Also attention-sharpness statistics. |
-| `src/data.py` | Seeded generators for parity, chains and graph search (same distributions as upstream), size ranges, batching. |
-| `src/sharpen.py` | Softening: divide one parameter group (attention Wq, MLP, embeddings, all, readout) by τ. |
-| `src/evaluate.py` | Accuracy and attention statistics on a fixed input set. |
-| `scripts/e0_reproduce.py` | E0: the written networks are exact at every size, run by our runner. |
-| `scripts/e1_soften.py` | E1: softening dose-response (accuracy against τ and input size). |
-| `scripts/fig_e1.py` | Figures and summary table for E1. |
-| `src/models.py` | E2 baselines trained from scratch on the same tokens: looped (Yang: fixed b loops, loss over the last T; Fan: loops grow with the input) and non-looped, pre-LN, no position encoding. Test-time attention options for E3 (temperature, log-n scaling, hard attention). |
-| `src/train.py` | One trainer for every arm: on-the-fly data from the check range (optional size curriculum), fixed validation and test sets, resumable state, final test across sizes. |
-| `scripts/e2_grid.py` | The settings sweep and the main E2 grid; runs a group of runs side by side on one GPU, with per-run job locks. |
-| `scripts/hpc/` | SLURM files for the NYU burst cluster: `setup.sh` (env), `submit.sh` (groups → A100 jobs spread over three accounts), `group.sbatch`, `watch.sbatch` (resubmits cancelled runs). |
-| `scripts/fig_e2.py` | E2 figure (accuracy against size per arm) and summary table with 95% intervals over seeds. |
-| `src/e3.py` | E3: test-time sharpening of a trained model (temperature, log-n scaling beyond the training length, hard attention; all layers or one layer); logs every prediction. |
-| `src/warmstart.py`, `src/curvature.py` | E4: train the written architecture from the written weights (exact, perturbed per entry, softened), SGD with the step set relative to the curvature bound 2 (1 + momentum) / lambda_max, or Adam; logs the loss on a fixed batch before and after, the full test at step 0, and whether the eigenvalue estimate converged. |
-| `src/e5.py`, `src/e5_probe.py` | E5: accuracy after every loop, attention sharpness per head (all rows and the answer row), error types; for E4 runs, hidden-state drift and where the answer margin moved (states vs. readout). |
-| `scripts/fig_e3_e4.py`, `scripts/fig_e4b.py`, `scripts/fig_e5.py` | Figures and summary tables for E3, E4 (first and second grid) and E5. |
-| `src/state_sup.py`, `scripts/fig_e6.py` | E6 (state supervision): fresh looped models trained with the written network's hidden state after every loop as extra targets (standard looped model with a state head, or the written architecture with fresh weights, with or without a learnable weight scale); supervision on the answer only, the final state, every loop, or one step from the written state. |
-| `src/reeval.py` | Re-evaluates a finished E2 run: accuracy per answer class (graph reachable / unreachable / by distance), a fixed trivial baseline, and maximum-confidence loop counts (Fan et al. 2025, Eq. 2). |
-| `src/e4_control.py` | E4 controls on finished warm starts: the trained displacement scaled by f, Gaussian or shuffled displacements of the same norm per tensor, readout-only scaling; and start/end loss on 4096 fresh inputs. |
-| `scripts/e6_noise.py` | The written network with noise added to its state after every loop: accuracy and state error against noise size and input size. |
-| `scripts/e2_ties.py` | Parity: longer-input accuracy of every recipe tied at the best validation score. |
-| `tests/` | PyTorch vs. upstream numpy runner on 500 inputs per task; padding; gradients; generator answers checked by independent solvers. |
-| `weights/` | The three LoopedWSP networks used here (copied unchanged). |
-| `third_party/loopedwsp_run.py` | The upstream numpy runner (MIT), with its weights path changed. Used for prompts, reference answers and the equivalence test. |
-
-## Data and splits
-
-No dataset is downloaded. Inputs come from seeded generators (`src/data.py`) that follow the LoopedWSP code.
-Training inputs are drawn fresh inside the training sizes (parity 2–20 bits, chains 1–8 hops, graph 3–12 nodes).
-Validation is a fixed set of 1,000 inputs inside the training sizes, used only to pick learning rates and checkpoints.
-Test sets are fixed by seed (200 inputs per size) and include longer inputs (parity to 512 bits, chains to 60 hops,
-graph to 48 nodes).
-
-## Reproduce
-
-```
-.venv/bin/python -m pytest -q tests                 # about 20 s
-.venv/bin/python scripts/e0_reproduce.py            # about 2 min
-for t in parity chains graph; do .venv/bin/python scripts/e1_soften.py --task $t; done   # about 40 min in total
-.venv/bin/python scripts/fig_e1.py
-```
-
-E2 to E6 run on a GPU cluster with SLURM (NYU burst, A100s). From `sharp-loops/` on the cluster:
-
-```
-bash scripts/hpc/setup.sh                      # env + tests (uv, Python 3.12)
-# one watcher submits every grid (6 runs per A100 job) and resubmits cancelled runs until all are finished
-sbatch --export=ALL,GRIDS="sweep e4b main2 e3b e5b e5pb e6sweep e6 fanp e2g e2b e5pc e4c e4t e4d",GROUP=6 scripts/hpc/watch.sbatch
-```
-
-| Grid | What | Results |
-|---|---|---|
-| `sweep` | lr {1e-4, 3e-4, 1e-3} x batch {64, 256} for every task and arm, seed 0, 20000 steps | `results/e2/sweep/` |
-| `main2` | 3 seeds of the recipe each (task, arm) won on in-distribution validation (rule in `scripts/e2_grid.py:select_recipes`) | `results/e2/` |
-| `e3b`, `e5b` | E3 and E5 on the `main2` models | `results/e3b/`, `results/e5b/` |
-| `e4b` | warm starts: step-size sweeps (SGD, Adam) at readout scales 1, 3, 10; perturbed, softened and shrinking starts; 3 seeds | `results/e4b/` |
-| `e5pb` | state drift and margin split of the `e4b` runs | `results/e5b/e5p_*` |
-| `e6sweep`, `e6` | E6: lr sweep per (task, student, supervision) at seed 0, then seeds 1 and 2 of the winner | `results/e6/` |
-| `fanp` | Fan et al. 2025 parity recipe as published (1-layer block, width 256, 64 heads, batch 64, lr 1e-4, cosine after the curriculum, 100k steps, EMA 0.9999, T(n) = n, max-confidence stopping), 5 seeds | `results/e2fp/` |
-| `e2g` | graph E2 arms trained 3x longer (60k steps) at lr 1e-3 and 3e-3, 3 seeds; checkpoints by (val accuracy, -val loss) | `results/e2g/` |
-| `e2b` | re-evaluation of the `main2` models (`src/reeval.py`) | `results/e2b/` |
-| `e5pc` | the `e5pb` probe with non-finite states counted as flipped and both orders of the split | `results/e5b/e5p2_*` |
-| `e4c` | E4 controls (`src/e4_control.py`) on 6 warm-start settings per task, 3 seeds, plus fresh-batch losses of every `e4b` run | `results/e4c/` |
-| `e4t` | E4 tuning from the two train-and-lose cases: smaller steps, `--trainable support/readout`, `--train-max` (also train on longer inputs), 3 seeds | `results/e4t/` |
-| `e4d` | Matched-norm dose response and support/zeros split of those two cases (`src/e4_control.py --mode dose`) | `results/e4c/e4d_*` |
-| `main`, `e3`, `e4`, `e4pilot`, `e5`, `e5p` | the first pass (before the audit), kept for reference | `results/e2`, `archive/first_pass/` |
-
-The HPC scripts are specific to NYU's burst cluster (partition names, accounts, Open OnDemand); elsewhere, run the
-same commands without SLURM: `python scripts/e2_grid.py --grid <grid> --list` lists the runs, and
-`python scripts/e2_grid.py --grid <grid> --indices 0,1,2` runs some of them side by side on the local machine.
-
-Training one model locally (CPU or Apple MPS; about 1 hour for 20k steps on a laptop):
-
-```
-.venv/bin/python -m src.train --task chains --arm fan --seed 0 --steps 20000 --batch 256 --lr 3e-4 --curriculum 0.5 --out results/local
-```
-
-### Settings and compute
-
-| | E2 baselines | E4 warm starts | E6 state supervision |
-|---|---|---|---|
-| model | pre-LN transformer, d 128, 4 heads, 2 layers (NL8: 8), NoPE, GELU MLP x4 | the written network (float64) | `std`: E2 Fan model + state head; `wsp`: written architecture, fresh weights |
-| optimizer | AdamW (0.9, 0.98), wd 0.01, warmup 1000, cosine to 0.1 lr, clip 1 | SGD momentum 0.9 at k x 2(1+0.9)/lambda_max, or Adam | AdamW, as E2 |
-| steps, batch | 20k, 64 or 256 (swept), size curriculum over the first half | 3000, 64 | 20k, 256 |
-| lr | swept {1e-4, 3e-4, 1e-3}, chosen on validation | k in 0.01..20; Adam 1e-11..1e-4 | swept, 3 values per setting |
-| seeds | 3 (sweep: 1) | 3 | 3 |
-| wall-clock, summed over runs | sweep 35 h (80 runs), main 22 h (45 runs) | 72 h (540 runs, CPU float64) | 123 h (165 runs) |
-
-GPU runs shared one A100 4-12 at a time (`scripts/hpc/group.sbatch`), so GPU-hours are about a sixth of the summed
-wall-clock. E0, E1, E3 and E5 are inference only (about 1 h each).
-
-
-Then, on any machine with the logs:
-
-```
-.venv/bin/python scripts/fig_e2.py             # figures/e2_accuracy_vs_size_best.png, results/e2/summary_best.md
-.venv/bin/python scripts/fig_e3_e4.py          # figures/e3_test_time_sharpening.png, results/e3b/summary.md
-.venv/bin/python scripts/fig_e4b.py            # figures/e4b_*.png, results/e4b/summary.md
-.venv/bin/python scripts/fig_e5.py             # figures/e5_*.png, results/e5b/summary.md
-.venv/bin/python scripts/fig_e6.py             # figures/e6_*.png, results/e6/summary.md
-.venv/bin/python scripts/e6_noise.py           # figures/e6_written_noise.png, results/e6/written_noise.json (~10 min, CPU)
-.venv/bin/python scripts/fig_reruns.py         # figures/e2_graph_by_distance.png, figures/e2_fan_parity.png
-.venv/bin/python scripts/fig_e4_final.py       # figures/e4_controls.png, e4_dose.png, e4_tradeoff.png
-.venv/bin/python scripts/fig_overview.py       # figures/overview.png
-.venv/bin/python scripts/e2_ties.py            # results/e2/parity_ties.md
-```
-
-Superseded first-pass results (before the audits) are in `archive/first_pass/`.
-
-Model checkpoints (`best.pt`, `last.pt`, `state.pt`) stay on the cluster and are not part of the repository.
+| `src/looped.py`, `src/data.py` | PyTorch runner for the written networks; seeded task generators |
+| `src/sharpen.py`, `src/evaluate.py` | E1 softening; accuracy and attention statistics |
+| `src/models.py`, `src/train.py`, `src/reeval.py` | E2 models, trainer and re-evaluation |
+| `src/e3.py` | E3 test-time sharpening |
+| `src/warmstart.py`, `src/curvature.py`, `src/e4_control.py` | E4 training from the written weights, curvature, random-change controls |
+| `src/e5.py`, `src/e5_probe.py` | E5 failure analysis |
+| `src/state_sup.py` | E6 state supervision |
+| `scripts/` | One script per experiment, the run grids (`e2_grid.py`), figure scripts (`fig_*.py`), SLURM files (`hpc/`) |
+| `results/`, `figures/` | Every run's JSON log and summary tables; all figures |
+| `tests/` | Runner vs. original numpy runner, generators, models, training |
+| `weights/`, `third_party/` | The three LoopedWSP networks and the original numpy runner (MIT license) |
+| `report/` | The LaTeX report and its PDF |
 
 ## Acknowledgments
 
 The written networks and the numpy runner come from [LoopedWSP](https://mbzuai-oryx.github.io/LoopedWSP/) (MIT
-license, `third_party/LOOPEDWSP_LICENSE`). A coding LLM (Claude Code, Claude Opus 5.5) helped write and test the code,
-run the HPC jobs, audit the experiments, make the figures and draft the report. The author checked the code and the
-results.
+license, `third_party/LOOPEDWSP_LICENSE`). A coding LLM (Claude Code) helped write and test the code, run the HPC
+jobs, audit the experiments, make the figures and draft the report. The author checked the code and the results.
