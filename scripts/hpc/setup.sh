@@ -1,11 +1,9 @@
 #!/bin/bash
-# One-time (and after every code upload) setup on the cluster, from a Jupyter terminal:
-#   bash /scratch/$USER/sharp-loops-upload/setup.sh
-# Unpacks the uploaded code over /scratch/$USER/sharp-loops (results/ is kept), builds .venv if missing, runs tests.
+# One-time setup on the cluster, from the repository root (for example a clone in /scratch/$USER/sharp-loops):
+#   bash scripts/hpc/setup.sh
+# Builds .venv if missing and runs the tests.
 set -euo pipefail
-cd /scratch/$USER
-tar -xzf sharp-loops-upload/sharp-loops.tgz
-cd sharp-loops
+cd "$(dirname "$0")/../.."
 mkdir -p logs results
 if [ ! -x .venv/bin/python ]; then
   # the cluster's default python is 3.9 (too old for torch 2.15); uv fetches a standalone 3.12.
