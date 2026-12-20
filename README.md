@@ -100,7 +100,9 @@ by seed (200 inputs per size) and include longer inputs (parity to 512 bits, cha
 | learning rate | swept {1e-4, 3e-4, 1e-3}, chosen on validation | k 0.01–20; Adam 1e-12–1e-4 | swept, 3 values |
 | seeds | 3 (Fan parity recipe: 5) | 3 | 3 |
 
-About 1,200 runs in total. Model checkpoints stay on the cluster and are not in the repository.
+**Compute.** 1,178 runs in total, on single NVIDIA A100 GPUs (NYU HPC, SLURM), about 340 hours of summed run time.
+Runs shared each GPU 3–12 at a time, so the GPU time used is roughly a sixth of that. E0, E1, E3 and E5 are
+inference only and also run on a laptop CPU. Model checkpoints stay on the cluster and are not in the repository.
 
 ## Layout
 

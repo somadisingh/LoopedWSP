@@ -1,8 +1,11 @@
-\documentclass[10pt]{article}
-\usepackage[letterpaper,margin=0.72in]{geometry}
+\documentclass[9pt]{extarticle}
+\usepackage[letterpaper,margin=0.55in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
+\usepackage{newtxtext,newtxmath}
+\usepackage[compact]{titlesec}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -11,17 +14,24 @@
 \usepackage{amsmath}
 \usepackage{xcolor}
 \usepackage{enumitem}
-\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[font=footnotesize,labelfont=bf,skip=2pt]{caption}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
 
 \graphicspath{{figures/}{../figures/}}
 \setlist{itemsep=1pt,topsep=2pt,parsep=0pt,leftmargin=14pt}
-\setlength{\parskip}{3pt}
+\setlength{\parskip}{2pt}
 \setlength{\parindent}{0pt}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}
 \setlength{\intextsep}{6pt plus 2pt minus 2pt}
-\renewcommand{\arraystretch}{1.12}
+\renewcommand{\arraystretch}{1.05}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 
 % A short "decision" box: what I chose, why, and what I did not choose.
@@ -75,7 +85,7 @@ nothing on short inputs, but it can grow over many loops and break long inputs.
       are exactly zero in the written network. If I freeze those zeros, graph keeps every size at 100\%.
 \end{enumerate}
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.8\linewidth]{overview.png}
 \caption{(a) A looped transformer: the same block runs $R$ times. (b) How my experiments connect.}
@@ -262,7 +272,7 @@ Trivial baseline (mine) & 0.50 & 0.02 & 0.61 \\
 
 \subsection{E1: blur the written network}
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{e1_accuracy_vs_size.png}
 \caption{E1: accuracy against input size after dividing one weight group by $\tau$ (no training). Gray band: sizes
@@ -299,7 +309,7 @@ Graph (16--48 nodes) & $0.63\pm0.01$ & $0.58\pm0.12$ & $0.57\pm0.16$ & $0.64\pm0
 \label{tab:e2}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.9\linewidth]{e2_accuracy_vs_size_best.png}
 \caption{E2: accuracy against input size. Lines: mean over seeds; bands: min to max. Black: the written network.}
@@ -343,7 +353,7 @@ This is the paper's open question. The answer depends on the task (Figure~\ref{f
 \item Fixed-batch and fresh-input verdicts disagree in only 5 of 410 runs.
 \end{itemize}
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=0.92\linewidth]{e4_controls.png}
 \caption{E4 controls: longer-input accuracy at the start, after training, and after random changes of the same size
@@ -356,9 +366,9 @@ written network and its part on non-zero weights. 99.95\% (parity) and 87\% (gra
 The zeros-only part gives the full loss drop and the full harm; the non-zero part does nothing
 (Figure~\ref{fig:dose}). \textbf{Training switches on connections that the written network keeps off on purpose.}
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.66\linewidth]{e4_dose.png}
+\includegraphics[width=0.58\linewidth]{e4_dose.png}
 \caption{E4 dose response: a fraction $f$ of the trained change (blue) or a same-size random change (orange). Top:
 longer-input accuracy. Bottom: fresh loss $\div$ start loss. Markers at the right: zeros-only and non-zeros-only parts.}
 \label{fig:dose}
@@ -382,9 +392,9 @@ readout-only training, frozen zeros, and training on longer inputs too (Figure~\
       only, Adam $10^{-4}$) lowers the loss by 9\% and keeps 1.00 up to 256 bits and 0.89 at 512 bits.
 \end{itemize}
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.78\linewidth]{e4_tradeoff.png}
+\includegraphics[width=0.68\linewidth]{e4_tradeoff.png}
 \caption{E4 tuning: each run is one point. x: fresh-loss reduction. y: worst accuracy over all sizes. Shaded: my
 goal. Runs at the far left blew up.}
 \label{fig:tradeoff}
@@ -405,9 +415,9 @@ stays small, but accuracy collapses. Parity survives noise of $10^{-6}$ up to 25
 to 14 bits. \textbf{The written loops need near-exact values.} A small error misleads attention with gains of
 $10^{3}$--$10^{5}$, and the tolerance shrinks as inputs grow. Trained models do not reach this precision.
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
-\includegraphics[width=0.72\linewidth]{e6_written_noise.png}
+\includegraphics[width=0.64\linewidth]{e6_written_noise.png}
 \caption{E6: the written network with noise added after every loop. Top: accuracy. Bottom: final-state error.}
 \label{fig:noise}
 \end{figure}
@@ -446,6 +456,9 @@ steps.
       reran every affected experiment.
 \end{itemize}
 
+\section*{Contributions}
+This is a solo project. Somaditya Singh is the only team member and is responsible for all parts of it.
+
 \section*{Acknowledgments}
 The written networks, their weights and the original runner come from LoopedWSP (MIT license); a copy of the runner
 is in \texttt{third\_party/}. \textbf{Use of a coding LLM:} a coding LLM (Claude Code) helped test the code, run the
@@ -477,40 +490,40 @@ HPC jobs and thoroughly audit the experiments performed by the author.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.78\linewidth]{e2_graph_by_distance.png}
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{e2_graph_by_distance.png}
 \caption{E2 graph, 60k steps: accuracy on large graphs by true distance. Only the Fan model passes distance 3.}
 \label{fig:graphdist}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{e2_fan_parity.png}
+\caption{E2: the exact Fan et al.\ parity recipe, 5 seeds.}
+\end{minipage}
 \end{figure}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.92\linewidth]{e3_test_time_sharpening.png}
+\includegraphics[width=0.85\linewidth]{e3_test_time_sharpening.png}
 \caption{E3: test-time sharpening of the E2 models.}
 \end{figure}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.66\linewidth]{e2_fan_parity.png}
-\caption{E2: the exact Fan et al.\ parity recipe, 5 seeds.}
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{e5_error_types.png}
+\caption{E5: error types on chains, with a chance baseline.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{e5_overthinking.png}
+\caption{E5: accuracy with extra loops at test time.}
+\end{minipage}
 \end{figure}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.92\linewidth]{e6_accuracy_vs_size.png}
+\includegraphics[width=0.75\linewidth]{e6_accuracy_vs_size.png}
 \caption{E6: fresh models trained with the written states as extra targets.}
 \label{fig:e6}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.8\linewidth]{e5_error_types.png}
-\caption{E5: error types on chains, with a chance baseline.}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.8\linewidth]{e5_overthinking.png}
-\caption{E5: accuracy with extra loops at test time.}
 \end{figure}
 
 \end{document}
