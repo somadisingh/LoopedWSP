@@ -122,5 +122,5 @@ About 1,200 runs in total. Model checkpoints stay on the cluster and are not in 
 ## Acknowledgments
 
 The written networks and the numpy runner come from [LoopedWSP](https://mbzuai-oryx.github.io/LoopedWSP/) (MIT
-license, `third_party/LOOPEDWSP_LICENSE`). A coding LLM (Claude Code) helped write and test the code, run the HPC
-jobs, audit the experiments, make the figures and draft the report. The author checked the code and the results.
+license, `third_party/LOOPEDWSP_LICENSE`). A coding LLM (Claude Code) helped test the code, run the HPC
+jobs and thoroughly audit the experiments performed by the author.
